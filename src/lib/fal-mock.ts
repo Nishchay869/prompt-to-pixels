@@ -208,7 +208,12 @@ function view(run: MockRun): AgentResponseView {
     status,
     output,
     error: null,
-    usage: { cost: { currency: "USD", estimated: 0.05 } },
+    usage: {
+      cost:
+        status === "completed"
+          ? { currency: "USD", settled: run.kind === "image" ? 0.05 : run.kind === "audio" ? 0.02 : 0.12 }
+          : { currency: "USD", estimated: run.kind === "image" ? 0.05 : run.kind === "audio" ? 0.02 : 0.12 },
+    },
     fal: {
       conversation_id: run.conversation,
       phase,
@@ -283,6 +288,28 @@ export function createMockAgent(): AgentClient {
         opts?.onAccepted?.(view(run));
         yield* observe(run.id);
       })();
+    },
+    conversations: {
+      async generationSummary(id: string) {
+        const zero = { image: 0, video: 0, audio: 0, model3d: 0 };
+        const counts = { ...zero };
+        const costs = { ...zero };
+        for (const r of runs.values()) {
+          if (r.conversation !== id) continue;
+          const v = view(r);
+          if (v.status !== "completed") continue;
+          const key: keyof typeof zero = r.kind === "3d" ? "model3d" : r.kind;
+          const n = r.kind === "image" ? 2 : 1;
+          counts[key] += n;
+          costs[key] += Math.round(((v.usage?.cost?.settled ?? 0) * 1e9));
+        }
+        const total = Object.values(costs).reduce((a, b) => a + b, 0);
+        return {
+          counts, costsNanoUsd: costs, models: [],
+          totalCount: Object.values(counts).reduce((a, b) => a + b, 0),
+          totalCostNanoUsd: total, pricedRequestCount: 0, unpricedRequestCount: 0,
+        };
+      },
     },
     models: {
       async list(filter?: { categories?: string[] }) {

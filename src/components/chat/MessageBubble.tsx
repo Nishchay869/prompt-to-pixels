@@ -9,6 +9,7 @@ import {
   Ban,
   Brain,
   ChevronDown,
+  Coins,
   Clapperboard,
   Download,
   Expand,
@@ -26,6 +27,7 @@ import {
 } from "lucide-react";
 import { PendingInputCard } from "./PendingInputCard";
 import { ModelViewer } from "@/components/media/ModelViewer";
+import { money } from "@/lib/money";
 import type {
   AgentActivity,
   AgentAnswer,
@@ -226,6 +228,20 @@ function AssistantBubble({ message, live, onAnswer, onReuse, onRetry }: Props) {
           <Notice tone="error" action={onRetry && { label: "Try again", onClick: onRetry }}>
             {s?.error?.message || message.text || "The agent couldn't finish this one."}
           </Notice>
+        )}
+        {s?.cost_usd != null && s.cost_usd > 0 && (
+          <p
+            className="flex items-center gap-1 text-[11px] text-muted tabular-nums"
+            title={
+              s.cost_kind === "settled"
+                ? "Final cost charged by fal for this run"
+                : "Estimated cost; the final charge is settled when the run finishes"
+            }
+          >
+            <Coins className="size-3" />
+            {s.cost_kind === "settled" ? money(s.cost_usd) : `≈ ${money(s.cost_usd)}`}
+            <span className="opacity-70">{s.cost_kind === "settled" ? "charged" : "estimated"}</span>
+          </p>
         )}
         {status === "cancelled" && (
           <p className="flex items-center gap-1.5 text-xs text-muted">

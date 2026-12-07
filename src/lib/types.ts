@@ -153,6 +153,8 @@ export interface AgentSnapshot {
   activities: AgentActivity[];
   error: AgentFailure | null;
   cost_usd: number | null;
+  /** settled = final charge; estimated/reserved = provisional while running. */
+  cost_kind?: "settled" | "estimated" | "reserved" | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -215,6 +217,24 @@ export interface Creation {
   mime_type: string | null;
   prompt: string | null;
   created_at: string;
+}
+
+/** Credits panel data from /api/credits. */
+export interface CreditsInfo {
+  /** fal account balance; null when the key can't read billing. */
+  balance: { amount: number; currency: string } | null;
+  balanceNote: string | null;
+  /** Total generation spend across this owner's chats (USD). */
+  spent: number;
+  runs: number;
+}
+
+/** Per-chat generation summary from fal (USD). */
+export interface ChatCost {
+  total: number;
+  counts: { image: number; video: number; audio: number; model3d: number };
+  costs: { image: number; video: number; audio: number; model3d: number };
+  unpriced: number;
 }
 
 /** A saved, reusable recipe that runs in one click. */

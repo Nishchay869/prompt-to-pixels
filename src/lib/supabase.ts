@@ -64,6 +64,9 @@ export interface Repo {
   updateSkill(ownerId: string, id: string, input: SkillInput): Promise<Skill | null>;
   deleteSkill(ownerId: string, id: string): Promise<void>;
 
+  /** Sum of generation cost (USD) across the owner's assistant messages. */
+  spendSummary(ownerId: string): Promise<{ spent: number; runs: number }>;
+
   /** Move a guest's data to a signed-in user (first sign-in). */
   claimGuestData(guestId: string, userId: string): Promise<void>;
 }
@@ -229,6 +232,19 @@ function supabaseRepo(sb: SupabaseClient): Repo {
       must(await sb.from("skills").delete().eq("guest_id", ownerId).eq("id", id));
     },
 
+    async spendSummary(ownerId) {
+      const rows = must(
+        await sb
+          .from("messages")
+          .select("cost:snapshot->cost_usd, threads!inner(guest_id)")
+          .eq("threads.guest_id", ownerId)
+          .eq("role", "assistant")
+          .not("snapshot", "is", null)
+          .limit(5000),
+      ) as Array<{ cost: number | null }>;
+      return summarize(rows.map((r) => r.cost));
+    },
+
     async claimGuestData(guestId, userId) {
       if (guestId === userId) return;
       for (const table of ["threads", "creations", "skills"]) {
@@ -247,6 +263,18 @@ interface MemoryState {
   messages: Map<string, Message>;
   creations: Map<string, Creation>;
   skills: Map<string, Skill & { guest_id: string }>;
+}
+
+function summarize(costs: Array<number | null | undefined>) {
+  let spent = 0;
+  let runs = 0;
+  for (const c of costs) {
+    if (typeof c === "number" && Number.isFinite(c) && c > 0) {
+      spent += c;
+      runs += 1;
+    }
+  }
+  return { spent: Math.round(spent * 10000) / 10000, runs };
 }
 
 function stripOwner(k: Skill & { guest_id: string }): Skill {
@@ -376,6 +404,14 @@ function memoryRepo(): Repo {
       s.skills ??= new Map();
       const k = s.skills.get(id);
       if (k && k.guest_id === ownerId) s.skills.delete(id);
+    },
+    async spendSummary(ownerId) {
+      const mine = new Set([...s.threads.values()].filter((t) => t.guest_id === ownerId).map((t) => t.id));
+      return summarize(
+        [...s.messages.values()]
+          .filter((m) => m.role === "assistant" && mine.has(m.thread_id))
+          .map((m) => m.snapshot?.cost_usd ?? null),
+      );
     },
     async claimGuestData(guestId, userId) {
       if (guestId === userId) return;

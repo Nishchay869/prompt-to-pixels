@@ -18,6 +18,7 @@ import { isSettled, type AgentAnswer, type Attachment, type Message } from "@/li
 import { MessageBubble } from "./MessageBubble";
 import { PromptComposer, type ComposerHandle } from "./PromptComposer";
 import { IdeaGallery, QuickStarts, type Idea } from "./IdeaGallery";
+import { CreditsBadge } from "./CreditsBadge";
 import { sanitizeOptions, type ComposeOptions } from "@/lib/presets";
 import clsx from "clsx";
 
@@ -194,6 +195,7 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
         <h1 className="min-w-0 flex-1 truncate text-sm font-medium">
           {threadId ? thread.title ?? "" : ""}
         </h1>
+        <CreditsBadge threadId={threadId} />
         <button
           onClick={() => setDrawerOpen(true)}
           className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm text-muted hover:bg-panel-2 hover:text-fg"
