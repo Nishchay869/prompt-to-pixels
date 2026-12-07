@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { supabaseEnv } from "@/lib/supabase-env";
 
 export const GUEST_COOKIE = "gs_guest";
 const ONE_YEAR = 60 * 60 * 24 * 365;
@@ -21,12 +22,7 @@ export async function proxy(request: NextRequest) {
 
   let response = NextResponse.next({ request });
 
-  const url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key =
-    process.env.SUPABASE_ANON_KEY ??
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
-    process.env.SUPABASE_PUBLISHABLE_KEY ??
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  const { url, anonKey: key } = supabaseEnv();
   if (url && key) {
     const supabase = createServerClient(url, key, {
       cookies: {

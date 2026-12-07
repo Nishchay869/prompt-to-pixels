@@ -3,6 +3,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import { requireGuest } from "./guest";
+import { supabaseEnv } from "./supabase-env";
 
 /**
  * Optional login via Supabase Auth (email + password).
@@ -13,13 +14,8 @@ import { requireGuest } from "./guest";
  */
 
 export function authConfig() {
-  const url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key =
-    process.env.SUPABASE_ANON_KEY ??
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
-    process.env.SUPABASE_PUBLISHABLE_KEY ??
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  return url && key ? { url, key } : null;
+  const { url, anonKey } = supabaseEnv();
+  return url && anonKey ? { url, key: anonKey } : null;
 }
 
 export function authEnabled() {

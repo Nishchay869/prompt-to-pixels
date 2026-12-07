@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { supabaseEnv } from "./supabase-env";
 import type {
   AgentAnswer,
   AgentSnapshot,
@@ -396,8 +397,7 @@ let repo: Repo | null = null;
 
 export function db(): Repo {
   if (repo) return repo;
-  const url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const { url, serviceKey: key } = supabaseEnv();
   if (url && key) {
     repo = supabaseRepo(
       createClient(url, key, {
