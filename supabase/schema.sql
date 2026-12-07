@@ -72,3 +72,9 @@ create table if not exists public.skills (
 create index if not exists skills_guest_created_idx
   on public.skills (guest_id, created_at desc);
 alter table public.skills enable row level security;
+
+-- Public bucket for permanent copies of generated media (fal links expire).
+-- The server also creates it on first use; this makes it explicit.
+insert into storage.buckets (id, name, public)
+values ('creations', 'creations', true)
+on conflict (id) do nothing;

@@ -64,6 +64,9 @@ export interface Repo {
   updateSkill(ownerId: string, id: string, input: SkillInput): Promise<Skill | null>;
   deleteSkill(ownerId: string, id: string): Promise<void>;
 
+  /** Point a creation at its permanent (Supabase Storage) URL. */
+  setCreationUrl(ownerId: string, falArtifactId: string, url: string): Promise<void>;
+
   /** Sum of generation cost (USD) across the owner's assistant messages. */
   spendSummary(ownerId: string): Promise<{ spent: number; runs: number }>;
 
@@ -230,6 +233,16 @@ function supabaseRepo(sb: SupabaseClient): Repo {
     async deleteSkill(ownerId, id) {
       if (!isUuid(id)) return;
       must(await sb.from("skills").delete().eq("guest_id", ownerId).eq("id", id));
+    },
+
+    async setCreationUrl(ownerId, falArtifactId, url) {
+      must(
+        await sb
+          .from("creations")
+          .update({ url })
+          .eq("guest_id", ownerId)
+          .eq("fal_artifact_id", falArtifactId),
+      );
     },
 
     async spendSummary(ownerId) {
@@ -405,6 +418,11 @@ function memoryRepo(): Repo {
       const k = s.skills.get(id);
       if (k && k.guest_id === ownerId) s.skills.delete(id);
     },
+    async setCreationUrl(ownerId, falArtifactId, url) {
+      const key = `${ownerId}:${falArtifactId}`;
+      const c = s.creations.get(key);
+      if (c) s.creations.set(key, { ...c, url });
+    },
     async spendSummary(ownerId) {
       const mine = new Set([...s.threads.values()].filter((t) => t.guest_id === ownerId).map((t) => t.id));
       return summarize(
@@ -430,16 +448,24 @@ function memoryRepo(): Repo {
 // ---------------------------------------------------------------------------
 
 let repo: Repo | null = null;
+let admin: SupabaseClient | null = null;
+
+/** Service-role Supabase client (server only), or null in in-memory mode. */
+export function adminClient(): SupabaseClient | null {
+  if (admin) return admin;
+  const { url, serviceKey } = supabaseEnv();
+  if (!url || !serviceKey) return null;
+  admin = createClient(url, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  return admin;
+}
 
 export function db(): Repo {
   if (repo) return repo;
-  const { url, serviceKey: key } = supabaseEnv();
-  if (url && key) {
-    repo = supabaseRepo(
-      createClient(url, key, {
-        auth: { persistSession: false, autoRefreshToken: false },
-      }),
-    );
+  const client = adminClient();
+  if (client) {
+    repo = supabaseRepo(client);
   } else {
     if (process.env.NODE_ENV === "production") {
       console.warn(

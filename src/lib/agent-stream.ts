@@ -4,6 +4,7 @@ import type { AgentResponseView } from "@fal-ai/client";
 import { isAgentStopped, toSnapshot } from "./fal";
 import { friendlyError } from "./guest";
 import { db } from "./supabase";
+import { persistSnapshotMedia } from "./storage";
 import {
   statusFromSnapshot,
   type AgentSnapshot,
@@ -139,6 +140,23 @@ export function pipeAgentToSSE(ctx: PipeContext): Response {
         else
           await repo.updateMessage(ctx.assistantMessageId, { status: "failed" });
         send({ type: "done", snapshot: last, status });
+
+        // Make media permanent: copy fal's (expiring) files into Supabase
+        // Storage and point history + gallery at the copies. Runs after
+        // "done" so the user isn't kept waiting.
+        if (last && last.artifacts.length && status !== "waiting_for_input") {
+          try {
+            const { snapshot, copied } = await persistSnapshotMedia(last, ctx.guestId);
+            if (copied.size) {
+              await repo.updateMessage(ctx.assistantMessageId, { snapshot });
+              for (const [artifactId, url] of copied) {
+                await repo.setCreationUrl(ctx.guestId, artifactId, url).catch(() => {});
+              }
+            }
+          } catch (e) {
+            console.error("[storage] persist media", e);
+          }
+        }
       } catch (err) {
         const e = err as { message?: string; status?: number; lastResponse?: AgentResponseView };
         console.error("[agent-stream]", err);

@@ -71,6 +71,8 @@ export interface ComposeOptions {
   /** Preferred fal endpoint per task; absent = let the agent choose. */
   models: Partial<Record<Task, string>>;
   prefs: GenerationPrefs;
+  /** Ask the agent for an editable plan before it generates anything. */
+  reviewPlan?: boolean;
 }
 
 export const DEFAULT_OPTIONS: ComposeOptions = {
@@ -119,6 +121,7 @@ export function sanitizeOptions(input: unknown): ComposeOptions {
     quality: QUALITIES.some((q) => q.id === o.quality) ? o.quality! : "standard",
     models,
     prefs,
+    reviewPlan: o.reviewPlan === true,
   };
 }
 
@@ -129,10 +132,12 @@ export function sanitizeOptions(input: unknown): ComposeOptions {
 export function toOverrides(o: ComposeOptions) {
   const preferredModels = Object.keys(o.models).length ? o.models : undefined;
   const preferences = Object.keys(o.prefs).length ? o.prefs : undefined;
-  if (!preferredModels && !preferences) return undefined;
+  if (!preferredModels && !preferences && !o.reviewPlan) return undefined;
   return {
     ...(preferredModels ? { preferredModels } : {}),
     ...(preferences ? { preferences } : {}),
+    // Pause for review: the agent proposes a plan and waits for approval.
+    ...(o.reviewPlan ? { reviewBeforeGenerating: true } : {}),
   };
 }
 

@@ -10,6 +10,7 @@ import {
   answer,
   cancel,
   loadThread,
+  planAction,
   send,
   useLive,
   useThread,
@@ -280,6 +281,7 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
                 onAnswer={onAnswer(m.id)}
                 onReuse={onReuse}
                 onSaveSkill={onSaveSkill}
+                onPlanAction={threadId ? (input) => planAction(threadId, m.id, input) : undefined}
                 onRetry={m.status === "failed" ? retryFor(m, i) : undefined}
               />
             ))}

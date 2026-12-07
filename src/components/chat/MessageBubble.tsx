@@ -26,6 +26,8 @@ import {
   Zap,
 } from "lucide-react";
 import { PendingInputCard } from "./PendingInputCard";
+import { PlanEditor } from "./PlanEditor";
+import type { PlanActionInput } from "@/lib/chat-store";
 import { ModelViewer } from "@/components/media/ModelViewer";
 import { money } from "@/lib/money";
 import type {
@@ -33,6 +35,7 @@ import type {
   AgentAnswer,
   AgentArtifactItem,
   AgentBlockPart,
+  AgentInputRequestItem,
   AgentOperationItem,
   AgentSnapshot,
   Attachment,
@@ -49,6 +52,8 @@ interface Props {
   onRetry?: () => void;
   /** Save a user prompt as a reusable skill. */
   onSaveSkill?: (message: Message) => void;
+  /** Save / run / approve an editable plan in this message. */
+  onPlanAction?: (input: PlanActionInput) => Promise<void>;
 }
 
 export const MessageBubble = memo(function MessageBubble(props: Props) {
@@ -157,7 +162,7 @@ function toBlocks(s: AgentSnapshot): Block[] {
   return out;
 }
 
-function AssistantBubble({ message, live, onAnswer, onReuse, onRetry }: Props) {
+function AssistantBubble({ message, live, onAnswer, onReuse, onRetry, onPlanAction }: Props) {
   const s = message.snapshot;
   const status = message.status;
   const working = !isSettled(status) && status !== "waiting_for_input";
@@ -170,6 +175,14 @@ function AssistantBubble({ message, live, onAnswer, onReuse, onRetry }: Props) {
   );
   for (const p of s?.pending_inputs ?? []) inputById.set(p.id, p);
   const pendingIds = new Set(s?.pending_inputs.map((p) => p.id));
+  // Approvals that target a plan are handled inside the plan editor.
+  const planIds = new Set(blocks.filter((b) => b.kind === "plan").map((b) => (b.kind === "plan" ? b.block.id : "")));
+  const planApproval = (planId: string) =>
+    (s?.output ?? []).find(
+      (o): o is AgentInputRequestItem =>
+        o.type === "fal.input_request" && o.kind === "approval" && o.target.item_id === planId,
+    ) ?? null;
+  const planEditable = !live && (isSettled(status) || status === "waiting_for_input") && !s?.pending_submission;
 
   return (
     <div className="flex gap-3">
@@ -197,7 +210,20 @@ function AssistantBubble({ message, live, onAnswer, onReuse, onRetry }: Props) {
                 </div>
               );
             case "plan":
-              return <PlanCard key={b.key} block={b.block} />;
+              return onPlanAction ? (
+                <PlanEditor
+                  key={b.key}
+                  block={b.block}
+                  editable={planEditable}
+                  approval={(() => {
+                    const a = planApproval(b.block.id);
+                    return a && pendingIds.has(a.id) ? a : null;
+                  })()}
+                  onAction={(input) => onPlanAction({ ...input, planId: b.block.id })}
+                />
+              ) : (
+                <PlanCard key={b.key} block={b.block} />
+              );
             case "op":
               return <OperationCard key={b.key} op={b.op} />;
             case "media":
@@ -205,6 +231,7 @@ function AssistantBubble({ message, live, onAnswer, onReuse, onRetry }: Props) {
             case "input": {
               const req = inputById.get(b.id);
               if (!req || req.type !== "fal.input_request") return null;
+              if (onPlanAction && req.kind === "approval" && planIds.has(req.target.item_id)) return null;
               return (
                 <PendingInputCard
                   key={b.key}

@@ -19,6 +19,7 @@ import {
   Music,
   ImageIcon,
   Link2,
+  ListChecks,
   Loader2,
   Palette,
   Plus,
@@ -311,6 +312,19 @@ export const PromptComposer = forwardRef<ComposerHandle, Props>(function PromptC
             }))}
             onChange={(id) => setOptionsState((o) => ({ ...o, styleId: id }))}
           />
+          <button
+            type="button"
+            aria-pressed={Boolean(options.reviewPlan)}
+            onClick={() => setOptionsState((o) => ({ ...o, reviewPlan: !o.reviewPlan }))}
+            title="Review and edit the agent's plan before it generates anything"
+            className={clsx(
+              "flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[13px] transition-colors",
+              options.reviewPlan ? "bg-accent/15 text-fg" : "text-muted hover:bg-panel-2 hover:text-fg",
+            )}
+          >
+            <ListChecks className="size-3.5" />
+            <span className="hidden sm:inline">Plan first</span>
+          </button>
         </div>
 
         <div className="flex items-center gap-1.5">

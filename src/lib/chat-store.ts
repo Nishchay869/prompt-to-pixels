@@ -364,6 +364,69 @@ export async function answer(
   void resume(threadId, messageId);
 }
 
+export interface PlanActionInput {
+  planId: string;
+  action: "save" | "run" | "approve" | "reject";
+  expected_revision: number;
+  title?: string;
+  steps?: Array<{
+    id?: string;
+    label: string;
+    endpoint_id?: string | null;
+    model_pinned: boolean;
+    requires_approval: boolean;
+  }>;
+  inputRequestId?: string;
+}
+
+export class PlanConflictError extends Error {}
+
+/**
+ * Save / run / approve / reject an editable plan. Running streams the
+ * resulting response, which may continue this message or start a new one.
+ */
+export async function planAction(threadId: string, messageId: string, input: PlanActionInput) {
+  const res = await fetch("/api/agent/plan", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ messageId, ...input }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 409 && data.conflict) {
+    if (data.plan) {
+      patchMessage(threadId, messageId, (m) =>
+        m.snapshot
+          ? {
+              ...m,
+              snapshot: {
+                ...m.snapshot,
+                output: m.snapshot.output.map((item) =>
+                  item.type === "message"
+                    ? { ...item, content: item.content.map((c) => (c.type === "fal.block" && c.id === data.plan.id ? data.plan : c)) }
+                    : item,
+                ),
+              },
+            }
+          : m,
+      );
+    }
+    throw new PlanConflictError(data.error ?? "The plan changed. Reloaded the latest version.");
+  }
+  if (!res.ok) throw new Error(data.error ?? "Couldn't update the plan.");
+
+  if (input.action === "save") {
+    if (data.snapshot) applySnapshot(threadId, messageId, data.snapshot);
+    return;
+  }
+  if (data.message) {
+    // A new response from the plan: add it as a new assistant message.
+    patchThread(threadId, (t) => ({ ...t, messages: [...t.messages, data.message as Message] }));
+  } else if (data.snapshot) {
+    applySnapshot(threadId, data.messageId, data.snapshot);
+  }
+  void resume(threadId, data.messageId);
+}
+
 export async function cancel(threadId: string, messageId: string) {
   const res = await fetch("/api/agent/cancel", {
     method: "POST",

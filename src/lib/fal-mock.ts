@@ -28,6 +28,41 @@ interface MockRun {
   answeredAt: number | null;
   answerText: string | null;
   cancelledAt: number | null;
+  /** Set when the request asked to review a plan before generating. */
+  plan?: MockPlan;
+  planRejected?: boolean;
+}
+
+interface MockPlanStep {
+  id: string;
+  label: string;
+  detail?: string;
+  endpoint_id?: string;
+  model_pinned: boolean;
+  requires_approval: boolean;
+}
+interface MockPlan {
+  id: string;
+  revision: number;
+  title: string;
+  steps: MockPlanStep[];
+}
+
+class MockHttpError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+  }
+}
+
+function planBlock(p: MockPlan) {
+  return {
+    type: "fal.block",
+    id: p.id,
+    kind: "plan",
+    revision: p.revision,
+    fallback_text: `${p.title}: ${p.steps.map((s, i) => `${i + 1}. ${s.label}`).join(" ")}`,
+    data: { title: p.title, steps: p.steps },
+  };
 }
 
 const g = globalThis as unknown as { __falMock?: Map<string, MockRun> };
@@ -91,6 +126,35 @@ function view(run: MockRun): AgentResponseView {
   });
 
   let start = t0 + 1200;
+  if (run.plan && now - t0 > 1200) {
+    // Plan review: propose an editable plan and wait for approval.
+    const approval = {
+      id: `${run.id}-approve`,
+      type: "fal.input_request",
+      kind: "approval",
+      status: run.planRejected ? "rejected" : run.answeredAt ? "answered" : "pending",
+      prompt: "Review the plan. Edit any step, then approve to start generating.",
+      target: { item_id: run.plan.id, revision: run.plan.revision },
+      accepted_answers: ["approve", "reject"],
+    };
+    output.push({
+      id: `${run.id}-plan-msg`,
+      type: "message",
+      role: "assistant",
+      status: "completed",
+      content: [
+        { type: "output_text", text: "Here's my plan. Tweak it if you like, then approve.", annotations: [] },
+        planBlock(run.plan),
+      ],
+    });
+    output.push(approval);
+    if (!run.answeredAt && !run.planRejected) {
+      phase = "waiting_for_input";
+      pending.push(approval);
+    } else if (run.answeredAt) {
+      start = run.answeredAt;
+    }
+  }
   if (run.asks) {
     const q = {
       id: `${run.id}-q`,
@@ -123,7 +187,18 @@ function view(run: MockRun): AgentResponseView {
     }
   }
 
-  const ready = !run.asks || run.answeredAt;
+  const ready = !run.planRejected && ((!run.asks && !run.plan) || run.answeredAt);
+  if (run.planRejected) {
+    output.push({
+      id: `${run.id}-m-rejected`,
+      type: "message",
+      role: "assistant",
+      status: "completed",
+      content: [{ type: "output_text", text: "Okay, I won't run that plan. Edit it and run it again, or tell me what to change.", annotations: [] }],
+    });
+    status = "completed";
+    phase = "finished";
+  }
   if (ready && now > start) {
     output.push({
       id: `${run.id}-m1`,
@@ -133,7 +208,9 @@ function view(run: MockRun): AgentResponseView {
       content: [
         {
           type: "output_text",
-          text: `On it: I'll create ${run.kind === "image" ? "**2 variations**" : run.kind === "audio" ? "**a short audio track**" : "**a 3D model**"}${run.answerText ? ` in *${run.answerText}*` : ""} with soft, editorial lighting.`,
+          text: run.plan
+            ? `Running your plan (${run.plan.steps.length} step${run.plan.steps.length === 1 ? "" : "s"}): ${run.plan.steps.map((s) => s.label).join(" → ")}.`
+            : `On it: I'll create ${run.kind === "image" ? "**2 variations**" : run.kind === "audio" ? "**a short audio track**" : "**a 3D model**"}${run.answerText ? ` in *${run.answerText}*` : ""} with soft, editorial lighting.`,
           annotations: [],
         },
       ],
@@ -267,13 +344,29 @@ function startRun(req: AgentRequest, idempotencyKey?: string): MockRun {
     id,
     conversation: req.conversation ?? `conv_mock_${crypto.randomUUID().slice(0, 8)}`,
     prompt,
-    // Ask a clarifying question on the first turn when format is ambiguous.
-    asks: !req.conversation && !/\b(1:1|9:16|16:9|4:5|square|portrait|landscape)\b/i.test(prompt),
+    // Ask a clarifying question on the first turn when format is ambiguous
+    // (skipped when the user asked to review a plan instead).
+    asks:
+      !req.fal?.generation_settings_overrides?.reviewBeforeGenerating &&
+      !req.conversation &&
+      !/\b(1:1|9:16|16:9|4:5|square|portrait|landscape)\b/i.test(prompt),
     createdAt: Date.now(),
     answeredAt: null,
     answerText: null,
     cancelledAt: null,
   };
+  if (req.fal?.generation_settings_overrides?.reviewBeforeGenerating) {
+    run.plan = {
+      id: `${id}-plan`,
+      revision: 1,
+      title: "Creative plan",
+      steps: [
+        { id: "s1", label: "Turn your idea into a detailed visual brief", model_pinned: false, requires_approval: false },
+        { id: "s2", label: "Generate 2 image variations", endpoint_id: "fal-ai/flux/dev", model_pinned: false, requires_approval: false },
+        { id: "s3", label: "Upscale the strongest variation", endpoint_id: "fal-ai/mock-upscale", model_pinned: false, requires_approval: false },
+      ],
+    };
+  }
   runs.set(id, run);
   if (idempotencyKey) idemp.set(idempotencyKey, id);
   return run;
@@ -311,6 +404,60 @@ export function createMockAgent(): AgentClient {
         };
       },
     },
+    plans: {
+      async retrieve(id: string) {
+        const run = [...runs.values()].find((r) => r.plan?.id === id);
+        if (!run?.plan) throw new MockHttpError(404, "Plan not found");
+        return planBlock(run.plan);
+      },
+      async update(
+        id: string,
+        change: { expected_revision: number; title?: string; steps: Array<Partial<MockPlanStep> & { label: string }> },
+      ) {
+        const run = [...runs.values()].find((r) => r.plan?.id === id);
+        if (!run?.plan) throw new MockHttpError(404, "Plan not found");
+        if (change.expected_revision !== run.plan.revision) throw new MockHttpError(409, "Plan revision changed");
+        let n = run.plan.steps.length;
+        run.plan = {
+          ...run.plan,
+          revision: run.plan.revision + 1,
+          title: change.title ?? run.plan.title,
+          steps: change.steps.map((s) => ({
+            id: s.id ?? `s${++n}-${Date.now() % 1000}`,
+            label: s.label,
+            ...(s.endpoint_id ? { endpoint_id: s.endpoint_id } : {}),
+            model_pinned: Boolean(s.model_pinned),
+            requires_approval: Boolean(s.requires_approval),
+          })),
+        };
+        return planBlock(run.plan);
+      },
+      async run(id: string, input: { expected_revision: number }) {
+        const run = [...runs.values()].find((r) => r.plan?.id === id);
+        if (!run?.plan) throw new MockHttpError(404, "Plan not found");
+        if (input.expected_revision !== run.plan.revision) throw new MockHttpError(409, "Plan revision changed");
+        await sleep(200);
+        // Not yet approved: running it continues the same response.
+        if (!run.answeredAt && !run.planRejected) {
+          run.answeredAt = Date.now();
+          return view(run);
+        }
+        // Already used: running again starts a new response from this plan.
+        const nextId = `resp_mock_${crypto.randomUUID().slice(0, 8)}`;
+        const next: MockRun = {
+          ...run,
+          id: nextId,
+          asks: false,
+          createdAt: Date.now() - 1300,
+          answeredAt: Date.now(),
+          planRejected: false,
+          cancelledAt: null,
+          plan: { ...run.plan },
+        };
+        runs.set(nextId, next);
+        return view(next);
+      },
+    },
     models: {
       async list(filter?: { categories?: string[] }) {
         const cat = filter?.categories?.[0] ?? "text-to-image";
@@ -344,6 +491,14 @@ export function createMockAgent(): AgentClient {
         const run = runs.get(id);
         if (!run) throw new Error("Mock response not found");
         const a = input.answer;
+        if (a.kind === "approval") {
+          if (input.input_request_id !== `${run.id}-approve` || run.answeredAt || run.planRejected) {
+            throw new MockHttpError(409, "That approval is no longer pending.");
+          }
+          if (a.decision === "reject") run.planRejected = true;
+          else run.answeredAt = Date.now();
+          return view(run);
+        }
         run.answeredAt = Date.now();
         if (a.kind === "answers") {
           const ans = a.answers[0];
