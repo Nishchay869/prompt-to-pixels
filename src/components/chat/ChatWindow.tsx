@@ -66,10 +66,37 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
   const lastSig = messages.length
     ? `${messages.length}:${messages[messages.length - 1].snapshot?.sequence_number ?? 0}:${messages[messages.length - 1].status}`
     : "";
+  // Only a conversation follows new content. The landing page (no messages)
+  // always opens at the top instead of jumping to the end of the gallery.
+  const hasMessages = messages.length > 0;
   useLayoutEffect(() => {
     const el = scroller.current;
-    if (el && atBottom) el.scrollTop = el.scrollHeight;
-  }, [lastSig, atBottom]);
+    if (!el) return;
+    if (!hasMessages) {
+      el.scrollTop = 0;
+      return;
+    }
+    if (atBottom) el.scrollTop = el.scrollHeight;
+  }, [lastSig, atBottom, hasMessages]);
+
+  // Images, videos and 3D previews finish loading after the message renders
+  // and make it taller. Keep following the newest content while the user is
+  // at the bottom (they can still scroll up to read; that pauses following).
+  const content = useRef<HTMLDivElement>(null);
+  const atBottomRef = useRef(atBottom);
+  useEffect(() => {
+    atBottomRef.current = atBottom;
+  }, [atBottom]);
+  useEffect(() => {
+    const el = scroller.current;
+    const inner = content.current;
+    if (!el || !inner || !hasMessages || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => {
+      if (atBottomRef.current) el.scrollTop = el.scrollHeight;
+    });
+    ro.observe(inner);
+    return () => ro.disconnect();
+  }, [hasMessages]);
 
   // If the agent is waiting on a free-text-capable question, a typed reply
   // answers it instead of starting a competing run in the same conversation.
@@ -262,7 +289,7 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
             </div>
           </div>
         ) : (
-          <div className="mx-auto max-w-3xl space-y-8 px-4 py-8">
+          <div ref={content} className="mx-auto max-w-3xl space-y-8 px-4 py-8">
             {thread.loading && !thread.loaded && (
               <div className="flex justify-center py-10 text-muted">
                 <Loader2 className="size-5 animate-spin" />
