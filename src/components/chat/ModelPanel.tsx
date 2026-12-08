@@ -96,14 +96,14 @@ export function ModelPanel({ options, onChange, up }: Props) {
         aria-haspopup="dialog"
         aria-label="Models and settings"
         className={clsx(
-          "flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[13px] transition-colors",
-          count ? "bg-accent/15 text-fg" : "text-muted hover:bg-panel-2 hover:text-fg",
+          "flex h-8 items-center gap-1.5 px-2.5 text-[13px] transition-colors",
+          count ? "bg-white/[0.06] text-ivory" : "text-stone hover:bg-white/[0.03] hover:text-ivory",
         )}
       >
         <SlidersHorizontal className="size-3.5" />
         <span className="hidden sm:inline">Models</span>
         {count > 0 && (
-          <span className="bg-aurora grid size-4 place-items-center rounded-full text-[10px] font-semibold text-accent-fg">
+          <span className="grid size-4 place-items-center bg-gold text-[10px] font-semibold text-ink tabular-nums">
             {count}
           </span>
         )}
@@ -114,18 +114,18 @@ export function ModelPanel({ options, onChange, up }: Props) {
           role="dialog"
           aria-label="Models and settings"
           className={clsx(
-            "absolute right-0 z-30 w-[min(92vw,380px)] rounded-2xl border border-border bg-panel p-3 shadow-2xl shadow-black/60",
+            "absolute right-0 z-30 w-[min(92vw,380px)] border border-rule bg-ink-2 p-4 shadow-2xl shadow-black/70",
             up ? "bottom-full mb-2" : "top-full mt-2",
           )}
         >
           <div className="mb-3 flex items-center justify-between">
-            <p className="text-sm font-medium">Models &amp; settings</p>
+            <p className="font-display text-lg text-ivory italic">Models &amp; settings</p>
             <div className="flex items-center gap-1">
               {count > 0 && (
                 <button
                   type="button"
                   onClick={() => onChange({ models: {}, prefs: {} })}
-                  className="flex items-center gap-1 rounded-md px-2 py-1 text-xs text-muted hover:bg-panel-2 hover:text-fg"
+                  className="flex items-center gap-1 px-2 py-1 text-xs text-stone hover:text-ivory"
                 >
                   <RotateCcw className="size-3" /> Reset
                 </button>
@@ -133,7 +133,7 @@ export function ModelPanel({ options, onChange, up }: Props) {
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="rounded-md p-1 text-muted hover:bg-panel-2"
+                className="p-1 text-stone hover:text-ivory"
                 aria-label="Close"
               >
                 <X className="size-3.5" />
@@ -141,7 +141,7 @@ export function ModelPanel({ options, onChange, up }: Props) {
             </div>
           </div>
 
-          <div role="tablist" className="mb-3 grid grid-cols-4 gap-1 rounded-xl bg-panel-2 p-1">
+          <div role="tablist" className="mb-4 grid grid-cols-4 border border-rule">
             {TASK_GROUPS.map((g) => (
               <button
                 key={g}
@@ -150,8 +150,8 @@ export function ModelPanel({ options, onChange, up }: Props) {
                 aria-selected={g === group}
                 onClick={() => setGroup(g)}
                 className={clsx(
-                  "rounded-lg py-1.5 text-xs transition-colors",
-                  g === group ? "bg-panel text-fg shadow" : "text-muted hover:text-fg",
+                  "py-1.5 text-xs transition-colors",
+                  g === group ? "bg-ivory text-ink" : "text-stone hover:text-ivory",
                 )}
               >
                 {g}
@@ -248,7 +248,7 @@ function ModelSelect({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-lg border border-border bg-panel-2 px-2.5 py-2 text-sm outline-none focus:border-accent"
+        className="w-full border border-rule bg-ink px-2.5 py-2 text-sm text-ivory outline-none focus:border-ivory/40"
       >
         <option value="">Auto (agent decides)</option>
         {/* Keep a saved choice visible even if the list didn't load. */}
@@ -287,8 +287,8 @@ function ChipRow<T extends string | number>({
             aria-pressed={v === value}
             onClick={() => onChange(v === value ? undefined : v)}
             className={clsx(
-              "rounded-md border px-2 py-1 text-xs transition-colors",
-              v === value ? "border-accent bg-accent/20 text-fg" : "border-border text-muted hover:text-fg",
+              "border px-2 py-1 text-xs tabular-nums transition-colors",
+              v === value ? "border-ivory/60 bg-ivory/[0.08] text-ivory" : "border-rule text-stone hover:text-ivory",
             )}
           >
             {v}

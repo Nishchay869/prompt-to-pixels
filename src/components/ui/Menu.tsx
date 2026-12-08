@@ -72,8 +72,8 @@ export function Menu<T extends string>({
         aria-controls={listId}
         onClick={() => setOpen((o) => !o)}
         className={clsx(
-          "flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[13px] transition-colors",
-          value ? "bg-accent/15 text-fg" : "text-muted hover:bg-panel-2 hover:text-fg",
+          "flex h-8 items-center gap-1.5 px-2.5 text-[13px] transition-colors",
+          value ? "bg-white/[0.06] text-ivory" : "text-stone hover:bg-white/[0.03] hover:text-ivory",
         )}
       >
         {current?.icon ?? icon}
@@ -86,7 +86,7 @@ export function Menu<T extends string>({
           role="listbox"
           aria-label={label}
           className={clsx(
-            "absolute z-30 max-h-80 w-60 overflow-y-auto rounded-xl border border-border bg-panel p-1 shadow-2xl shadow-black/60",
+            "absolute z-30 max-h-80 w-60 overflow-y-auto border border-rule bg-ink-2 p-1 shadow-2xl shadow-black/70",
             up ? "bottom-full mb-2" : "top-full mt-2",
             align === "right" ? "right-0" : "left-0",
           )}
@@ -128,14 +128,14 @@ function MenuRow({
       <button
         type="button"
         onClick={onClick}
-        className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-panel-2"
+        className="flex w-full items-center gap-2.5 px-2.5 py-2 text-left text-sm text-ivory/90 transition-colors hover:bg-white/[0.04]"
       >
         {icon}
         <span className="min-w-0 flex-1">
           <span className="block">{label}</span>
-          {hint && <span className="block truncate text-xs text-muted">{hint}</span>}
+          {hint && <span className="block truncate text-xs text-stone">{hint}</span>}
         </span>
-        {selected && <Check className="size-3.5 text-accent" />}
+        {selected && <Check className="size-3.5 text-gold" />}
       </button>
     </li>
   );

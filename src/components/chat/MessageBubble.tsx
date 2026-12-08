@@ -2,6 +2,7 @@
 
 import { memo, useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
+import { useRouter } from "next/navigation";
 import remarkGfm from "remark-gfm";
 import clsx from "clsx";
 import {
@@ -13,19 +14,21 @@ import {
   Clapperboard,
   Download,
   Expand,
+  Frame,
+  Sparkle,
   Film,
   ImageIcon,
   ListChecks,
   Loader2,
   Music,
   RotateCw,
-  Sparkles,
   Wand2,
   Wrench,
   X,
   Zap,
 } from "lucide-react";
 import { PendingInputCard } from "./PendingInputCard";
+import { AssistantMark } from "./AssistantMark";
 import { PlanEditor } from "./PlanEditor";
 import type { PlanActionInput } from "@/lib/chat-store";
 import { ModelViewer } from "@/components/media/ModelViewer";
@@ -82,7 +85,7 @@ function UserBubble({
           {message.attachments.map((a) => (
             <div
               key={a.url}
-              className="size-24 overflow-hidden rounded-xl border border-border bg-panel-2"
+              className="size-24 overflow-hidden border border-rule bg-ink-2"
             >
               {a.kind === "video" ? (
                 <video src={a.url} muted preload="metadata" className="size-full object-cover" />
@@ -97,7 +100,7 @@ function UserBubble({
         </div>
       )}
       {message.text && (
-        <div className="max-w-[85%] rounded-2xl rounded-br-md bg-panel-2 px-4 py-2.5 text-[15px] leading-6 whitespace-pre-wrap">
+        <div className="max-w-[85%] border border-rule bg-white/[0.035] px-4 py-2.5 text-[15px] leading-6 text-ivory whitespace-pre-wrap">
           {message.text}
         </div>
       )}
@@ -188,8 +191,8 @@ function AssistantBubble({ message, live, onAnswer, onReuse, onRetry, onPlanActi
 
   return (
     <div className="flex gap-3">
-      <div className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg bg-accent text-accent-fg">
-        <Sparkles className="size-3.5" />
+      <div className="mt-0.5">
+        <AssistantMark active={live || working} />
       </div>
       <div className="min-w-0 flex-1 space-y-3">
         {s && s.activities.length > 0 && (
@@ -345,9 +348,9 @@ function PlanCard({ block }: { block: AgentBlockPart }) {
   const data = block.data as { title?: string; steps?: Array<{ id: string; label: string; detail?: string }> };
   if (!data?.steps?.length) return null;
   return (
-    <div className="rounded-xl border border-border bg-panel p-4">
+    <div className="border border-rule bg-ink-2/60 p-4">
       <p className="mb-2 flex items-center gap-2 text-sm font-medium">
-        <ListChecks className="size-4 text-accent" /> {data.title || "Plan"}
+        <ListChecks className="size-4 text-gold" /> {data.title || "Plan"}
       </p>
       <ol className="list-decimal space-y-1 pl-5 text-sm">
         {data.steps.map((s) => (
@@ -419,18 +422,18 @@ function OperationCard({ op }: { op: AgentOperationItem }) {
   const cancelled = op.status === "cancelled";
   const pct = useOperationPercent(op, label);
 
-  if (failed || cancelled) {
+  // A failed attempt (e.g. a model the key can't use) is internal: the agent
+  // retries with another model, and a failed run still shows its own error.
+  if (failed) return null;
+
+  if (cancelled) {
     return (
       <div
         title={op.name}
-        className={clsx(
-          "relative flex aspect-video max-w-sm flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border text-sm",
-          failed ? "border-danger/40 text-danger" : "border-border text-muted",
-        )}
+        className="relative flex aspect-video max-w-sm flex-col items-center justify-center gap-2 overflow-hidden border border-rule text-sm text-stone"
       >
-        {failed ? <AlertTriangle className="size-5" /> : isVideo ? <Clapperboard className="size-5" /> : <Ban className="size-5" />}
+        {isVideo ? <Clapperboard className="size-5" /> : <Ban className="size-5" />}
         <span>{label}</span>
-        {failed && op.error && <span className="px-4 text-center text-xs">{op.error.message}</span>}
       </div>
     );
   }
@@ -443,7 +446,7 @@ function OperationCard({ op }: { op: AgentOperationItem }) {
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={pct}
-      className="relative flex aspect-video max-w-sm flex-col items-center justify-center overflow-hidden rounded-xl border border-border bg-panel"
+      className="relative flex aspect-video max-w-sm flex-col items-center justify-center overflow-hidden border border-rule bg-ink-2/60"
     >
       {/* soft accent glow behind the spiral */}
       <div
@@ -479,13 +482,13 @@ function OperationCard({ op }: { op: AgentOperationItem }) {
 
 // ---------------------------------------------------------------------------
 
-function primaryFile(a: AgentArtifactItem) {
+export function primaryFile(a: AgentArtifactItem) {
   return (
     a.files?.find((f) => f.role === "primary" || f.role === "output") ?? a.files?.[0]
   );
 }
 
-function mediaKind(a: AgentArtifactItem): Attachment["kind"] {
+export function mediaKind(a: AgentArtifactItem): Attachment["kind"] {
   if (a.media_type) return a.media_type;
   const f = primaryFile(a);
   const mime = f?.mime_type ?? "";
@@ -504,7 +507,10 @@ function MediaGrid({
   onReuse: Props["onReuse"];
 }) {
   const [zoom, setZoom] = useState<AgentArtifactItem | null>(null);
+  const router = useRouter();
   const single = items.length === 1;
+  /** Open a studio with this image loaded. */
+  const openIn = (studio: "retouch" | "extend", url: string) => router.push(`/${studio}?src=${encodeURIComponent(url)}`);
   return (
     <>
       <div className={clsx("grid gap-2", single ? "max-w-xl grid-cols-1" : "max-w-2xl grid-cols-2")}>
@@ -520,7 +526,7 @@ function MediaGrid({
           return (
             <figure
               key={a.id}
-              className="group relative overflow-hidden rounded-xl border border-border bg-panel-2"
+              className="group relative overflow-hidden border border-rule bg-ink-2"
             >
               {kind === "video" ? (
                 <video
@@ -575,6 +581,12 @@ function MediaGrid({
                       >
                         <Film className="size-3.5" />
                       </IconBtn>
+                      <IconBtn label="Retouch" onClick={() => openIn("retouch", f.url)}>
+                        <Sparkle className="size-3.5" />
+                      </IconBtn>
+                      <IconBtn label="Extend to any ratio" onClick={() => openIn("extend", f.url)}>
+                        <Frame className="size-3.5" />
+                      </IconBtn>
                       <IconBtn label="Full size" onClick={() => setZoom(a)}>
                         <Expand className="size-3.5" />
                       </IconBtn>
@@ -600,12 +612,12 @@ function AudioCard({ url }: { url: string }) {
   return (
     <div className="flex flex-col gap-3 p-4">
       <div className="flex items-center gap-3">
-        <span className="bg-aurora grid size-10 shrink-0 place-items-center rounded-xl text-accent-fg">
+        <span className="grid size-10 shrink-0 place-items-center border border-rule text-gold">
           <Music className="size-5" />
         </span>
         <div aria-hidden className="flex h-8 flex-1 items-center gap-[3px]">
           {bars.map((h, i) => (
-            <span key={i} className="w-full rounded-full bg-accent/50" style={{ height: `${h * 1.6}px` }} />
+            <span key={i} className="w-full rounded-full bg-ivory/25" style={{ height: `${h * 1.6}px` }} />
           ))}
         </div>
         <a
@@ -732,16 +744,18 @@ function Notice({
   return (
     <div
       className={clsx(
-        "flex items-start gap-2 rounded-xl border px-3 py-2.5 text-sm",
-        tone === "error" ? "border-danger/40 bg-danger/5 text-danger" : "border-border bg-panel-2 text-muted",
+        "flex items-start gap-2.5 border border-l-2 px-3.5 py-3 text-sm",
+        tone === "error"
+          ? "border-rule border-l-crimson-light bg-crimson/[0.06] text-ivory/90"
+          : "border-rule border-l-gold/70 bg-white/[0.02] text-stone",
       )}
     >
-      <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+      <AlertTriangle className={clsx("mt-0.5 size-4 shrink-0", tone === "error" ? "text-crimson-light" : "text-gold")} />
       <div className="flex-1">{children}</div>
       {action && (
         <button
           onClick={action.onClick}
-          className="flex shrink-0 items-center gap-1 rounded-md border border-current/30 px-2 py-0.5 text-xs font-medium hover:bg-current/10"
+          className="flex shrink-0 items-center gap-1.5 border border-rule px-2.5 py-1 text-xs text-ivory/90 transition-colors hover:border-ivory/40"
         >
           <RotateCw className="size-3" /> {action.label}
         </button>

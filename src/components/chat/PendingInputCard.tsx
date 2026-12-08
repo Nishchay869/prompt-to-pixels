@@ -45,16 +45,19 @@ export function PendingInputCard({ request, active, onAnswer }: Props) {
       return;
     }
     if (event.type === "submit_answers") {
-      const result = toAnswer(request, event.formState);
-      if (typeof result === "string") setError(result);
-      else void submit(result);
+      const p = event.params.pick as { field?: unknown; id?: unknown } | undefined;
+      const pick = p && typeof p.field === "string" && typeof p.id === "string" ? { field: p.field, id: p.id } : undefined;
+      const result = toAnswer(request, event.formState, pick);
+      if (typeof result !== "string") void submit(result);
+      // A tap with questions still open just waits for the rest.
+      else if (!pick) setError(result);
     }
   }
 
   if (!open) {
     return (
-      <div className="flex items-center gap-2 rounded-xl border border-border bg-panel-2/50 px-3 py-2 text-sm text-muted">
-        <CheckCircle2 className="size-4 shrink-0 text-ok" />
+      <div className="flex items-center gap-2 border-l border-gold/50 py-1 pl-3 text-[13px] text-stone">
+        <CheckCircle2 className="size-3.5 shrink-0 text-gold" />
         <span className="truncate">
           {request.kind === "approval" ? "Approval" : "Question"}{" "}
           {request.status === "pending" ? "skipped" : request.status}
@@ -79,7 +82,7 @@ export function PendingInputCard({ request, active, onAnswer }: Props) {
           }}
         />
       </FormBusyContext.Provider>
-      {error && <p className="mt-2 text-xs text-danger">{error}</p>}
+      {error && <p className="mt-2 text-xs text-crimson-light">{error}</p>}
     </div>
   );
 }

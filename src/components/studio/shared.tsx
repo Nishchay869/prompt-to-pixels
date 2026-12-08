@@ -1,9 +1,11 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { useSearchParams } from "next/navigation";
 import clsx from "clsx";
 import Link from "next/link";
-import { ArrowLeft, ChevronDown, ImageUp } from "lucide-react";
+import { ArrowLeft, ChevronDown, ImageUp, Menu, RotateCcw } from "lucide-react";
+import { useStudio } from "@/components/StudioProvider";
 import { modelsFor, pickModel, type ImageModelKind } from "@/lib/image-models";
 
 /** Shared pieces of the studio pages (Enhance, Animate, 3D, Templates). */
@@ -168,4 +170,116 @@ export function ImageModelSelect({
       <span className="text-xs text-stone">{current.note}</span>
     </label>
   );
+}
+
+/** A photo the studios work on: a public https URL plus its pixel size. */
+export interface StudioImage {
+  url: string;
+  /** What we display (an object URL while uploading, then the same as url). */
+  preview: string;
+  width: number;
+  height: number;
+}
+
+/**
+ * Page frame shared by the Collage, Retouch and Extend studios: header with
+ * menu, Home and an optional reset, then the editorial title block.
+ */
+export function StudioShell({
+  name,
+  eyebrow,
+  heading,
+  intro,
+  onReset,
+  resetLabel = "Start over",
+  error,
+  children,
+}: {
+  name: string;
+  eyebrow: string;
+  heading: React.ReactNode;
+  intro: string;
+  onReset?: () => void;
+  resetLabel?: string;
+  error?: string | null;
+  children: React.ReactNode;
+}) {
+  const { setSidebarOpen } = useStudio();
+  return (
+    <div className="min-h-0 flex-1 overflow-y-auto bg-ink text-ivory">
+      <header className="flex h-14 items-center gap-2 border-b border-rule px-3 md:px-5">
+        <button
+          onClick={() => setSidebarOpen(true)}
+          className="p-1.5 text-stone hover:text-ivory md:hidden"
+          aria-label="Open menu"
+        >
+          <Menu className="size-5" />
+        </button>
+        <BackHome />
+        <span aria-hidden className="h-4 w-px bg-rule" />
+        <h1 className="text-sm">{name}</h1>
+        {onReset && (
+          <button onClick={onReset} className="ml-auto flex items-center gap-1.5 text-[13px] text-stone hover:text-ivory">
+            <RotateCcw className="size-3.5" /> {resetLabel}
+          </button>
+        )}
+      </header>
+
+      <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
+        <div className="flex items-center gap-4 border-t border-rule pt-4 text-[11px] tracking-[0.2em] text-stone uppercase">
+          <span className="font-display text-sm tracking-normal text-gold normal-case italic">Studio</span>
+          <span>{eyebrow}</span>
+        </div>
+        <h2 className="mt-8 max-w-3xl font-display text-[2.6rem] leading-[1.02] text-balance sm:text-[3.6rem]">{heading}</h2>
+        <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-stone">{intro}</p>
+        {error && (
+          <p role="alert" className="mt-8 border-l-2 border-crimson-light pl-3 text-sm text-crimson-light">
+            {error}
+          </p>
+        )}
+        <div className="mt-12">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+/** Lines of JSON from a streamed response (the Enhance/Retouch route). */
+export async function* readNdjson<T>(body: ReadableStream<Uint8Array>): AsyncGenerator<T> {
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let buf = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += decoder.decode(value, { stream: true });
+    let nl: number;
+    while ((nl = buf.indexOf("\n")) >= 0) {
+      const line = buf.slice(0, nl).trim();
+      buf = buf.slice(nl + 1);
+      if (line) yield JSON.parse(line) as T;
+    }
+  }
+  if (buf.trim()) yield JSON.parse(buf) as T;
+}
+
+/**
+ * The image passed in the URL (?src=…), e.g. from a chat image's "Retouch" or
+ * "Extend" button. Resolves its size; null when there is none.
+ */
+export function useStartImage(onImage: (img: StudioImage) => void) {
+  const params = useSearchParams();
+  const src = params.get("src");
+  useEffect(() => {
+    if (!src || !/^https:\/\//.test(src)) return;
+    let cancelled = false;
+    imageSize(src)
+      .then((size) => !cancelled && onImage({ url: src, preview: src, ...size }))
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+    // Only when the URL changes, not when the callback identity does.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [src]);
+  return Boolean(src);
 }

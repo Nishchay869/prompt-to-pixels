@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
-import { Download, ExternalLink, ImageOff, Images, Music, Trash2, Wand2, X } from "lucide-react";
+import { Check, Download, ExternalLink, ImageOff, Images, LayoutDashboard, Music, Trash2, Wand2, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { ModelViewer } from "@/components/media/ModelViewer";
 import { useStudio } from "@/components/StudioProvider";
 import { useRevision } from "@/lib/chat-store";
@@ -49,7 +50,27 @@ export function AssetDrawer() {
     }
   };
 
-  const shown = items?.filter((c) => filter === "all" || c.media_type === filter);
+  // Collage picker: choose 2-6 images, then open the Collage studio with them.
+  const router = useRouter();
+  const [picking, setPicking] = useState(false);
+  const [chosen, setChosen] = useState<string[]>([]);
+  const togglePick = (id: string) =>
+    setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : c.length >= 6 ? c : [...c, id]));
+  const stopPicking = () => {
+    setPicking(false);
+    setChosen([]);
+  };
+  const openCollage = () => {
+    const urls = chosen.map((id) => items?.find((c) => c.id === id)?.url).filter(Boolean) as string[];
+    if (urls.length < 2) return;
+    const q = new URLSearchParams();
+    urls.forEach((u) => q.append("src", u));
+    stopPicking();
+    setDrawerOpen(false);
+    router.push(`/collage?${q}`);
+  };
+
+  const shown = items?.filter((c) => (picking ? c.media_type === "image" : filter === "all" || c.media_type === filter));
 
   return (
     <>
@@ -63,31 +84,46 @@ export function AssetDrawer() {
       <aside
         aria-hidden={!drawerOpen}
         className={clsx(
-          "fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-border bg-panel transition-transform",
+          "fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-rule bg-ink-2 text-ivory transition-transform",
           drawerOpen ? "translate-x-0 shadow-2xl" : "invisible translate-x-full",
         )}
       >
-        <header className="flex items-center justify-between border-b border-border px-5 py-4">
-          <h2 className="flex items-center gap-2 font-semibold">
-            <Images className="size-4" /> My creations
+        <header className="flex items-center justify-between gap-3 border-b border-rule px-5 py-4">
+          <h2 className="flex items-center gap-2 font-display text-xl italic">
+            <Images className="size-4 text-gold" /> My creations
           </h2>
-          <button
-            onClick={() => setDrawerOpen(false)}
-            className="rounded-md p-1 text-muted hover:bg-panel-2"
-            aria-label="Close"
-          >
-            <X className="size-4" />
-          </button>
+          <div className="flex items-center gap-1">
+            {picking ? (
+              <button onClick={stopPicking} className="px-2.5 py-1.5 text-[13px] text-stone hover:text-ivory">
+                Cancel
+              </button>
+            ) : (
+              <button
+                onClick={() => setPicking(true)}
+                className="flex items-center gap-1.5 border border-rule px-2.5 py-1.5 text-[13px] text-ivory/90 hover:border-ivory/40"
+              >
+                <LayoutDashboard className="size-3.5" /> Make a collage
+              </button>
+            )}
+            <button onClick={() => setDrawerOpen(false)} className="p-1 text-stone hover:text-ivory" aria-label="Close">
+              <X className="size-4" />
+            </button>
+          </div>
         </header>
+        {picking && (
+          <p className="border-b border-rule px-5 py-2.5 text-xs text-stone">
+            Pick 2 to 6 images for your collage. <span className="text-gold tabular-nums">{chosen.length} selected</span>
+          </p>
+        )}
 
-        <div className="flex gap-1 px-5 pt-3">
+        <div className={clsx("flex gap-1 px-5 pt-3", picking && "hidden")}>
           {(["all", "image", "video", "audio", "3d"] as Filter[]).map((f) => (
             <button
               key={f}
               onClick={() => setFilter(f)}
               className={clsx(
-                "rounded-full px-3 py-1 text-xs capitalize",
-                filter === f ? "bg-fg text-bg" : "text-muted hover:bg-panel-2",
+                "px-3 py-1 text-xs capitalize transition-colors",
+                filter === f ? "bg-ivory text-ink" : "text-stone hover:text-ivory",
               )}
             >
               {f === "all" ? "All" : f === "3d" ? "3D" : f === "audio" ? "Audio" : `${f}s`}
@@ -99,12 +135,12 @@ export function AssetDrawer() {
           {items === null && (
             <div className="grid grid-cols-2 gap-3">
               {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="shimmer aspect-square rounded-xl" />
+                <div key={i} className="shimmer aspect-square" />
               ))}
             </div>
           )}
           {shown?.length === 0 && (
-            <div className="mt-16 text-center text-sm text-muted">
+            <div className="mt-16 text-center text-sm text-stone">
               <ImageOff className="mx-auto mb-3 size-8 opacity-50" />
               Nothing here yet. Everything you make, in chat or in the studios, is saved here.
             </div>
@@ -113,8 +149,29 @@ export function AssetDrawer() {
             {shown?.map((c) => (
               <figure
                 key={c.id}
-                className="group relative overflow-hidden rounded-xl border border-border bg-panel-2"
+                className={clsx(
+                  "group relative overflow-hidden border bg-ink",
+                  picking && chosen.includes(c.id) ? "border-gold" : "border-rule",
+                )}
               >
+                {picking && (
+                  <button
+                    type="button"
+                    onClick={() => togglePick(c.id)}
+                    aria-pressed={chosen.includes(c.id)}
+                    aria-label={chosen.includes(c.id) ? "Remove from collage" : "Add to collage"}
+                    className="absolute inset-0 z-10 flex items-start justify-end p-2"
+                  >
+                    <span
+                      className={clsx(
+                        "grid size-6 place-items-center border text-[11px] tabular-nums",
+                        chosen.includes(c.id) ? "border-gold bg-gold text-ink" : "border-ivory/60 bg-ink/60 text-ivory",
+                      )}
+                    >
+                      {chosen.includes(c.id) ? chosen.indexOf(c.id) + 1 : <Check className="size-3 opacity-0" />}
+                    </span>
+                  </button>
+                )}
                 {c.media_type === "video" ? (
                   <video
                     src={c.url}
@@ -146,7 +203,7 @@ export function AssetDrawer() {
                     {c.media_type}
                   </div>
                 )}
-                <figcaption className="absolute inset-x-0 bottom-0 flex items-center gap-1 bg-gradient-to-t from-black/80 to-transparent p-2 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100">
+                <figcaption className={clsx("absolute inset-x-0 bottom-0 flex items-center gap-1 bg-gradient-to-t from-black/80 to-transparent p-2 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100", picking && "hidden")}>
                   <button
                     onClick={() =>
                       reuse({
@@ -197,6 +254,18 @@ export function AssetDrawer() {
             ))}
           </div>
         </div>
+        {picking && (
+          <footer className="flex items-center justify-between gap-3 border-t border-rule px-5 py-3">
+            <span className="text-xs text-stone tabular-nums">{chosen.length} of 6</span>
+            <button
+              onClick={openCollage}
+              disabled={chosen.length < 2}
+              className="flex items-center gap-2 bg-crimson px-4 py-2.5 text-[13px] tracking-[0.06em] text-ivory uppercase hover:bg-crimson-hover disabled:opacity-40"
+            >
+              <LayoutDashboard className="size-4" /> Make collage
+            </button>
+          </footer>
+        )}
       </aside>
     </>
   );

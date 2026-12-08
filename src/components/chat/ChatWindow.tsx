@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowDown, ArrowLeft, Images, Loader2, LogIn, Menu } from "lucide-react";
+import { ArrowDown, ArrowLeft, Images, Loader2, LogIn, Menu, SquarePen } from "lucide-react";
 import { useStudio } from "@/components/StudioProvider";
 import {
   DRAFT,
@@ -16,7 +16,8 @@ import {
   useThread,
 } from "@/lib/chat-store";
 import { isSettled, type AgentAnswer, type Attachment, type Message } from "@/lib/types";
-import { MessageBubble } from "./MessageBubble";
+import { MessageBubble, mediaKind, primaryFile } from "./MessageBubble";
+import { FollowUpSuggestions } from "@/components/openui/FollowUps";
 import { PromptComposer, type ComposerHandle } from "./PromptComposer";
 import { QuickStarts, type Idea } from "./IdeaGallery";
 import { Landing, LANDING_NAV } from "@/components/landing/Landing";
@@ -203,6 +204,29 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
 
   const empty = !threadId && messages.length === 0;
 
+  // Next-step suggestions under the latest finished reply. A click runs the
+  // suggestion with that reply's media attached, so the user doesn't retype.
+  const last = messages[messages.length - 1];
+  const followUp = (() => {
+    if (busy || !last || last.role !== "assistant" || last.status !== "completed" || !last.snapshot) return null;
+    const s = last.snapshot;
+    const finals = new Set(s.final_artifact_ids);
+    const media = s.artifacts.filter((a) => a.kind === "media" && primaryFile(a));
+    const chosen = (media.some((a) => finals.has(a.id)) ? media.filter((a) => finals.has(a.id)) : media).slice(0, 4);
+    const attachments: Attachment[] = chosen.map((a) => {
+      const f = primaryFile(a)!;
+      return { kind: mediaKind(a), url: f.url, mimeType: f.mime_type, falArtifactId: a.id };
+    });
+    const asked = [...messages].reverse().find((m) => m.role === "user");
+    return {
+      messageId: last.id,
+      prompt: asked?.text ?? "",
+      reply: s.output_text ?? "",
+      kinds: [...new Set(attachments.map((a) => a.kind))],
+      attachments,
+    };
+  })();
+
   // One-click skills: run now, or ask for media first when the skill needs it.
   useEffect(() => {
     registerSkillRunner((skill) => {
@@ -230,14 +254,19 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
     [openSkillEditor],
   );
 
+  // One click runs the idea. Ideas that need the user's photo or video still
+  // open the file picker first, with the prompt ready to send.
   const pickIdea = (idea: Idea) => {
-    composer.current?.setText(idea.prompt);
-    composer.current?.setOptions({
-      intent: idea.options?.intent ?? "auto",
-      styleId: idea.options?.styleId ?? null,
-    });
-    scroller.current?.scrollTo({ top: 0, behavior: "smooth" });
-    if (idea.needsMedia) composer.current?.openFilePicker();
+    const options = { intent: idea.options?.intent ?? "auto", styleId: idea.options?.styleId ?? null };
+    if (idea.needsMedia && staged.length === 0) {
+      composer.current?.setText(idea.prompt);
+      composer.current?.setOptions(options);
+      scroller.current?.scrollTo({ top: 0, behavior: "smooth" });
+      composer.current?.openFilePicker();
+      return;
+    }
+    onSubmit(idea.prompt, staged, sanitizeOptions(options));
+    setAttachments(() => []);
   };
 
   // Landing-page CTAs bring the visitor back to the prompt box.
@@ -312,12 +341,12 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
           "z-10 flex h-14 shrink-0 items-center gap-2 px-3 md:px-5",
           empty
             ? "absolute inset-x-0 top-0 border-b border-rule bg-ink/85 backdrop-blur-md"
-            : "border-b border-border",
+            : "border-b border-rule",
         )}
       >
         <button
           onClick={() => setSidebarOpen(true)}
-          className="rounded-md p-1.5 text-muted hover:bg-panel-2 md:hidden"
+          className="p-1.5 text-stone hover:text-ivory md:hidden"
           aria-label="Open menu"
         >
           <Menu className="size-5" />
@@ -326,21 +355,31 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
           <>
             <Link
               href="/"
-              className="group flex shrink-0 items-center gap-1.5 px-1.5 py-1 text-[13px] text-muted transition-colors hover:text-fg"
+              className="group flex shrink-0 items-center gap-1.5 px-1.5 py-1 text-[13px] text-stone transition-colors hover:text-ivory"
             >
               <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-0.5" />
               <span className="hidden sm:inline">Home</span>
               <span className="sr-only sm:hidden">Home</span>
             </Link>
-            <span aria-hidden className="h-4 w-px shrink-0 bg-border" />
+            <span aria-hidden className="h-4 w-px shrink-0 bg-rule" />
           </>
         )}
-        <h1 className="min-w-0 flex-1 truncate text-sm font-medium">
+        <h1 className="min-w-0 flex-1 truncate text-sm text-ivory">
           {threadId ? thread.title ?? "" : ""}
         </h1>
+        {!empty && (
+          <Link
+            href="/"
+            title="New chat (⌘⇧O)"
+            className="flex items-center gap-1.5 border border-rule px-2.5 py-1.5 text-[13px] text-ivory/90 transition-colors hover:border-ivory/40 hover:text-ivory"
+          >
+            <SquarePen className="size-3.5" />
+            <span className="hidden sm:inline">New chat</span>
+          </Link>
+        )}
         <button
           onClick={() => setDrawerOpen(true)}
-          className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm text-muted hover:bg-panel-2 hover:text-fg"
+          className="flex items-center gap-1.5 px-2.5 py-1.5 text-[13px] text-stone transition-colors hover:text-ivory"
         >
           <Images className="size-4" />
           <span className="hidden sm:inline">My creations</span>
@@ -350,7 +389,7 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
             href={`/login?next=${encodeURIComponent(threadId ? `/c/${threadId}` : "/")}`}
             className={clsx(
               "flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium",
-              empty ? "bg-crimson text-ivory hover:bg-crimson-hover" : "bg-aurora rounded-lg text-accent-fg",
+              "bg-crimson text-ivory hover:bg-crimson-hover",
             )}
           >
             <LogIn className="size-4" />
@@ -456,6 +495,15 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
                 onRetry={m.status === "failed" ? retryFor(m, i) : undefined}
               />
             ))}
+            {followUp && !followUp.messageId.startsWith("tmp-") && (
+              <FollowUpSuggestions
+                messageId={followUp.messageId}
+                prompt={followUp.prompt}
+                reply={followUp.reply}
+                kinds={followUp.kinds}
+                onSend={(message) => onSubmit(message, followUp.attachments)}
+              />
+            )}
           </div>
         )}
       </div>

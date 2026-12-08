@@ -182,15 +182,14 @@ export const PromptComposer = forwardRef<ComposerHandle, Props>(function PromptC
     <div
       className={clsx(
         "relative z-20",
-        // The landing hero uses the editorial look: hairline frame, square corners.
-        hero
-          ? "border border-ivory/10 transition-colors duration-300 hover:border-ivory/20 focus-within:border-ivory/30"
-          : "ring-aurora rounded-[22px] p-px",
-        dragging && "ring-2 ring-accent",
+        // Editorial look everywhere: hairline frame, square corners.
+        "border border-ivory/10 transition-colors duration-300 hover:border-ivory/20 focus-within:border-ivory/30",
+        !hero && "shadow-[0_24px_60px_-30px_rgb(0_0_0/0.8)]",
+        dragging && "border-gold/60",
       )}
     >
     <div
-      className={clsx("relative backdrop-blur", hero ? "bg-ink-2/90" : "rounded-[21px] bg-panel/95")}
+      className="relative bg-ink-2/90 backdrop-blur"
       onDragOver={(e) => {
         if (e.dataTransfer.types.includes("Files")) {
           e.preventDefault();
@@ -207,7 +206,7 @@ export const PromptComposer = forwardRef<ComposerHandle, Props>(function PromptC
       }}
     >
       {dragging && (
-        <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center rounded-[21px] bg-panel/90 text-sm font-medium text-accent">
+        <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center bg-ink-2/95 text-sm text-gold">
           Drop images or videos to use them
         </div>
       )}
@@ -240,7 +239,7 @@ export const PromptComposer = forwardRef<ComposerHandle, Props>(function PromptC
       {urlSuggestion && (
         <button
           onClick={() => attachUrl(urlSuggestion)}
-          className="mx-3 mt-3 flex max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-lg border border-dashed border-border px-3 py-1.5 text-xs text-muted hover:border-accent hover:text-fg"
+          className="mx-3 mt-3 flex max-w-[calc(100%-1.5rem)] items-center gap-2 border border-dashed border-rule px-3 py-1.5 text-xs text-stone hover:border-ivory/40 hover:text-ivory"
         >
           <Link2 className="size-3.5 shrink-0" />
           <span className="truncate">Attach linked media: {urlSuggestion}</span>
@@ -268,7 +267,7 @@ export const PromptComposer = forwardRef<ComposerHandle, Props>(function PromptC
         placeholder={placeholder ?? "Describe what you want to create or change…"}
         aria-label="Prompt"
         className={clsx(
-          "block max-h-60 w-full resize-none bg-transparent px-5 pt-4 pb-2 text-[15px] leading-6 outline-none placeholder:text-muted/70",
+          "block max-h-60 w-full resize-none bg-transparent px-5 pt-4 pb-2 text-[15px] leading-6 text-ivory outline-none placeholder:text-stone/70",
           hero && "min-h-[104px]",
         )}
       />
@@ -290,7 +289,7 @@ export const PromptComposer = forwardRef<ComposerHandle, Props>(function PromptC
           />
           <button
             onClick={() => fileRef.current?.click()}
-            className="grid size-8 place-items-center rounded-full border border-border text-muted hover:border-accent hover:text-fg"
+            className="grid size-8 place-items-center border border-rule text-stone transition-colors hover:border-ivory/40 hover:text-ivory"
             aria-label="Add images or videos"
             title="Add images or videos"
           >
@@ -337,8 +336,8 @@ export const PromptComposer = forwardRef<ComposerHandle, Props>(function PromptC
             onClick={() => setOptionsState((o) => ({ ...o, reviewPlan: !o.reviewPlan }))}
             title="Review and edit the agent's plan before it generates anything"
             className={clsx(
-              "flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[13px] transition-colors",
-              options.reviewPlan ? "bg-accent/15 text-fg" : "text-muted hover:bg-panel-2 hover:text-fg",
+              "flex h-8 items-center gap-1.5 px-2.5 text-[13px] transition-colors",
+              options.reviewPlan ? "bg-white/[0.06] text-ivory" : "text-stone hover:bg-white/[0.03] hover:text-ivory",
             )}
           >
             <ListChecks className="size-3.5" />
@@ -373,7 +372,7 @@ export const PromptComposer = forwardRef<ComposerHandle, Props>(function PromptC
         {busy && canStop ? (
           <button
             onClick={onStop}
-            className="grid size-9 place-items-center rounded-full bg-fg text-bg hover:opacity-90"
+            className="grid size-9 place-items-center bg-ivory text-ink transition-colors hover:bg-white"
             aria-label="Stop generating"
             title="Stop"
           >
@@ -384,8 +383,7 @@ export const PromptComposer = forwardRef<ComposerHandle, Props>(function PromptC
             onClick={submit}
             disabled={!canSend}
             className={clsx(
-              "grid size-9 place-items-center transition-opacity disabled:opacity-25 disabled:shadow-none",
-              hero ? "bg-crimson text-ivory" : "bg-aurora rounded-full text-accent-fg shadow-lg shadow-accent/20",
+              "grid size-9 place-items-center bg-crimson text-ivory transition-colors hover:bg-crimson-hover disabled:opacity-25",
             )}
             aria-label="Send"
             title={uploading ? "Waiting for uploads…" : "Send (Enter)"}
@@ -422,11 +420,11 @@ function Chip({
   return (
     <div
       className={clsx(
-        "group relative flex max-w-56 items-center gap-2 rounded-lg border bg-panel-2 p-1 pr-2 text-xs",
-        error ? "border-danger text-danger" : "border-border text-muted",
+        "group relative flex max-w-56 items-center gap-2 border bg-white/[0.03] p-1 pr-2 text-xs",
+        error ? "border-crimson-light/60 text-crimson-light" : "border-rule text-stone",
       )}
     >
-      <div className="relative size-10 shrink-0 overflow-hidden rounded-md bg-border">
+      <div className="relative size-10 shrink-0 overflow-hidden bg-ink">
         {kind === "image" ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={src} alt="" className="size-full object-cover" />
@@ -451,7 +449,7 @@ function Chip({
       <span className="truncate">{label ?? kind}</span>
       <button
         onClick={onRemove}
-        className="ml-auto rounded p-0.5 hover:bg-border hover:text-fg"
+        className="ml-auto p-0.5 hover:text-ivory"
         aria-label="Remove attachment"
       >
         <X className="size-3" />

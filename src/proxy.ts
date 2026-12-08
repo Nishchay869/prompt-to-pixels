@@ -14,7 +14,7 @@ const ONE_YEAR = 60 * 60 * 24 * 365;
  * 3. When login is configured, the tool pages need a signed-in user:
  *    visitors are sent to /login and come back after signing in.
  */
-const PROTECTED = ["/enhance", "/animate", "/3d"];
+const PROTECTED = ["/enhance", "/animate", "/3d", "/retouch", "/extend", "/collage"];
 const isProtected = (path: string) => PROTECTED.some((p) => path === p || path.startsWith(`${p}/`));
 
 export async function proxy(request: NextRequest) {

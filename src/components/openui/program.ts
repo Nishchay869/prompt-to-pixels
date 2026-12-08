@@ -19,6 +19,9 @@ export function toElementTree(req: AgentInputRequestItem): ElementNode {
       }),
     });
   }
+  // Single-choice questions answer on the tap: no separate Continue step.
+  const quick = req.questions.every((q) => !q.multiple);
+  const needsSubmit = !quick || req.questions.some((q) => q.allow_text);
   return el("AgentInput", {
     body: el("QuestionForm", {
       name: req.id,
@@ -34,9 +37,10 @@ export function toElementTree(req: AgentInputRequestItem): ElementNode {
           })),
           multiple: q.multiple,
           allowText: q.allow_text,
+          submitOnPick: quick,
         }),
       ),
-      submit: el("SubmitButton", { label: "Continue" }),
+      ...(needsSubmit ? { submit: el("SubmitButton", { label: quick ? "Send" : "Continue" }) } : {}),
     }),
   });
 }
@@ -72,7 +76,13 @@ function readField(formState: Record<string, unknown> | undefined, form: string,
 export function toAnswer(
   req: AgentInputRequestItem,
   formState: Record<string, unknown> | undefined,
+  /** An option tapped just now, applied over formState (its store write may not have landed yet). */
+  pick?: { field: string; id: string },
 ): AgentAnswer | string {
+  if (pick) {
+    const form = (formState?.[req.id] ?? {}) as Record<string, unknown>;
+    formState = { ...formState, [req.id]: { ...form, [pick.field]: { value: [pick.id] } } };
+  }
   if (req.kind === "approval") return "Use Approve or Not this.";
   const answers: Extract<AgentAnswer, { kind: "answers" }>["answers"] = [];
   for (const q of req.questions) {

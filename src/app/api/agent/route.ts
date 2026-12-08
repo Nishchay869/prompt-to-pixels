@@ -113,8 +113,9 @@ function buildRequest(
   overrides: ReturnType<typeof toOverrides>,
 ): AgentRequest {
   const base = text || "Use the attached media as the starting point.";
+  const guide = [brief, shouldAskFirst(text, attachments) ? ASK_FIRST : ""].filter(Boolean).join("\n\n");
   const content: AgentInputContent[] = [
-    { type: "input_text", text: brief ? `${base}\n\n${brief}` : base },
+    { type: "input_text", text: guide ? `${base}\n\n${guide}` : base },
   ];
   for (const a of attachments) {
     if (a.falArtifactId) {
@@ -140,6 +141,21 @@ function buildRequest(
       ...(overrides ? { generation_settings_overrides: overrides } : {}),
     },
   };
+}
+
+/**
+ * Short prompts with nothing attached ("build car") leave the important
+ * choices open, so the agent asks first. Single-choice questions render as
+ * one-tap buttons (components/openui), so answering is a click.
+ */
+const ASK_FIRST =
+  "This request is short, so before generating anything ask me 1 to 3 quick questions about what matters most " +
+  "(for example the exact subject, style or mood, and format). Make each question single choice with 3 or 4 " +
+  "concrete options, best first. Then create it from my answers.";
+
+function shouldAskFirst(text: string, attachments: Attachment[]) {
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+  return attachments.length === 0 && words > 0 && words <= 6;
 }
 
 function sanitizeAttachments(input: unknown): Attachment[] {

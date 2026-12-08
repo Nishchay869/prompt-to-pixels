@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 /**
@@ -27,11 +26,6 @@ function HeroPanel() {
       }}
     >
       <div aria-hidden className="canvas-grid absolute inset-0 opacity-70" />
-
-      {/* Site name */}
-      <Link href="/" className="relative z-10 self-start p-6 font-display text-lg text-white">
-        Prompt to <em className="italic">Pixel</em>
-      </Link>
 
       {/* Illustration: a fan of "generated" frames orbiting a prompt bubble */}
       <div aria-hidden className="relative flex flex-1 items-center justify-center">

@@ -5,6 +5,9 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
 import {
+  Frame,
+  LayoutDashboard,
+  Sparkle,
   Box,
   LayoutGrid,
   Clapperboard,
@@ -12,7 +15,6 @@ import {
   Wand2,
   LogIn,
   LogOut,
-  MessageSquare,
   PanelLeftClose,
   PanelLeftOpen,
   Search,
@@ -62,6 +64,19 @@ export function ThreadSidebar() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setCollapsed(localStorage.getItem(COLLAPSE_KEY) === "1");
   }, []);
+
+  // ⌘⇧O / Ctrl⇧O: start a new chat from anywhere in the app.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "o") {
+        e.preventDefault();
+        setSidebarOpen(false);
+        router.push("/");
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [router, setSidebarOpen]);
 
   useEffect(() => {
     let cancelled = false;
@@ -119,7 +134,7 @@ export function ThreadSidebar() {
       )}
       <aside
         className={clsx(
-          "z-40 flex shrink-0 flex-col border-r border-border bg-panel/80 backdrop-blur transition-[width,transform] duration-200",
+          "z-40 flex shrink-0 flex-col border-r border-rule bg-ink-2 transition-[width,transform] duration-200",
           "fixed inset-y-0 left-0 md:static md:translate-x-0",
           sidebarOpen ? "translate-x-0" : "-translate-x-full",
           rail ? "w-[60px]" : "w-64",
@@ -128,7 +143,7 @@ export function ThreadSidebar() {
         {/* Header: logo + search + collapse */}
         <div className={clsx("flex items-center pt-4 pb-3", rail ? "flex-col gap-3 px-2" : "justify-between px-3")}>
           {!rail && (
-            <Link href="/" className="font-display text-lg whitespace-nowrap" aria-label="Prompt to Pixel home">
+            <Link href="/" className="font-display text-lg whitespace-nowrap text-ivory" aria-label="Prompt to Pixel home">
               Prompt to <em className="italic">Pixel</em>
             </Link>
           )}
@@ -155,23 +170,25 @@ export function ThreadSidebar() {
         <div className={clsx("space-y-1", rail ? "px-2" : "px-3")}>
           <Link
             href="/"
-            title="New creation"
+            title="New chat (⌘⇧O)"
             className={clsx(
               "group relative flex items-center gap-2 overflow-hidden text-sm",
               rail ? "size-10 justify-center" : "px-3 py-2.5",
-              "border border-border text-fg transition-colors hover:border-fg/50",
+              "border border-rule text-ivory transition-colors hover:border-ivory/40",
             )}
           >
-            <SquarePen className="size-4 text-muted transition-colors group-hover:text-fg" />
-            {!rail && "New creation"}
+            {rail && <SquarePen className="size-4 text-stone transition-colors group-hover:text-gold" />}
+            {!rail && (
+              <>
+                New chat
+                <kbd className="ml-auto font-sans text-[11px] tracking-wider text-stone">⌘⇧O</kbd>
+              </>
+            )}
           </Link>
           <button
             onClick={() => setDrawerOpen(true)}
             title="My creations"
-            className={clsx(
-              "flex items-center gap-2 rounded-xl text-sm text-muted hover:bg-panel-2 hover:text-fg",
-              rail ? "size-10 justify-center" : "w-full px-3 py-2",
-            )}
+            className={navRow(false, rail)}
           >
             <Images className="size-4" />
             {!rail && "My creations"}
@@ -180,37 +197,38 @@ export function ThreadSidebar() {
             href="/templates"
             title="Templates"
             aria-current={pathname === "/templates" ? "page" : undefined}
-            className={clsx(
-              "flex items-center gap-2 rounded-xl text-sm hover:bg-panel-2 hover:text-fg",
-              pathname === "/templates" ? "bg-panel-2 text-fg" : "text-muted",
-              rail ? "size-10 justify-center" : "w-full px-3 py-2",
-            )}
+            className={navRow(pathname === "/templates", rail)}
           >
             <LayoutGrid className="size-4" />
             {!rail && "Templates"}
           </Link>
+          {!rail && <GroupLabel>Studio</GroupLabel>}
           <Link
             href="/enhance"
             title="Enhance a photo"
             aria-current={pathname === "/enhance" ? "page" : undefined}
-            className={clsx(
-              "flex items-center gap-2 rounded-xl text-sm hover:bg-panel-2 hover:text-fg",
-              pathname === "/enhance" ? "bg-panel-2 text-fg" : "text-muted",
-              rail ? "size-10 justify-center" : "w-full px-3 py-2",
-            )}
+            className={navRow(pathname === "/enhance", rail)}
           >
             <Wand2 className="size-4" />
             {!rail && "Enhance a photo"}
+          </Link>
+          <Link href="/retouch" title="Retouch" aria-current={pathname === "/retouch" ? "page" : undefined} className={navRow(pathname === "/retouch", rail)}>
+            <Sparkle className="size-4" />
+            {!rail && "Retouch"}
+          </Link>
+          <Link href="/extend" title="Extend to any ratio" aria-current={pathname === "/extend" ? "page" : undefined} className={navRow(pathname === "/extend", rail)}>
+            <Frame className="size-4" />
+            {!rail && "Extend to any ratio"}
+          </Link>
+          <Link href="/collage" title="Make a collage" aria-current={pathname === "/collage" ? "page" : undefined} className={navRow(pathname === "/collage", rail)}>
+            <LayoutDashboard className="size-4" />
+            {!rail && "Make a collage"}
           </Link>
           <Link
             href="/animate"
             title="Photo to video"
             aria-current={pathname === "/animate" ? "page" : undefined}
-            className={clsx(
-              "flex items-center gap-2 rounded-xl text-sm hover:bg-panel-2 hover:text-fg",
-              pathname === "/animate" ? "bg-panel-2 text-fg" : "text-muted",
-              rail ? "size-10 justify-center" : "w-full px-3 py-2",
-            )}
+            className={navRow(pathname === "/animate", rail)}
           >
             <Clapperboard className="size-4" />
             {!rail && "Photo to video"}
@@ -219,11 +237,7 @@ export function ThreadSidebar() {
             href="/3d"
             title="3D object video"
             aria-current={pathname === "/3d" ? "page" : undefined}
-            className={clsx(
-              "flex items-center gap-2 rounded-xl text-sm hover:bg-panel-2 hover:text-fg",
-              pathname === "/3d" ? "bg-panel-2 text-fg" : "text-muted",
-              rail ? "size-10 justify-center" : "w-full px-3 py-2",
-            )}
+            className={navRow(pathname === "/3d", rail)}
           >
             <Box className="size-4" />
             {!rail && "3D object video"}
@@ -232,7 +246,7 @@ export function ThreadSidebar() {
             <button
               onClick={() => setSkillsOpen(true)}
               title="Skills"
-              className="flex size-10 items-center justify-center rounded-xl text-muted hover:bg-panel-2 hover:text-fg"
+              className={navRow(false, true)}
             >
               <Zap className="size-4" />
             </button>
@@ -242,8 +256,8 @@ export function ThreadSidebar() {
         {!rail && (
           <>
             {searching && (
-              <div className="mx-3 mt-3 flex items-center gap-2 rounded-lg border border-border bg-panel-2 px-2.5">
-                <Search className="size-3.5 text-muted" />
+              <div className="mx-3 mt-3 flex items-center gap-2 border border-rule px-2.5 focus-within:border-ivory/40">
+                <Search className="size-3.5 text-stone" />
                 <input
                   ref={searchRef}
                   value={query}
@@ -256,17 +270,18 @@ export function ThreadSidebar() {
                   }}
                   placeholder="Search chats"
                   aria-label="Search chats"
-                  className="h-8 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted"
+                  className="h-8 min-w-0 flex-1 bg-transparent text-sm text-ivory outline-none placeholder:text-stone/70"
                 />
               </div>
             )}
 
-            <div className="mt-5 flex items-center justify-between px-4">
-              <span className="text-[11px] font-medium tracking-wider text-muted uppercase">Skills</span>
+            <div className="mt-6 flex items-center gap-3 px-4">
+              <span className="text-[11px] tracking-[0.16em] text-stone uppercase">Skills</span>
+              <span aria-hidden className="h-px flex-1 bg-rule" />
               <span className="flex items-center gap-0.5">
                 <button
                   onClick={() => openSkillEditor({})}
-                  className="rounded p-0.5 text-muted hover:text-fg"
+                  className="p-0.5 text-stone hover:text-ivory"
                   aria-label="New skill"
                   title="New skill"
                 >
@@ -274,57 +289,60 @@ export function ThreadSidebar() {
                 </button>
                 <button
                   onClick={() => setSkillsOpen(true)}
-                  className="rounded px-1 text-[11px] text-muted hover:text-fg"
+                  className="px-1 text-[11px] text-stone hover:text-ivory"
                 >
                   All
                 </button>
               </span>
             </div>
             <div className="mt-1.5 space-y-0.5 px-2">
-              {skills === null && <div className="shimmer mx-1 h-8 rounded-lg" />}
+              {skills === null && <div className="shimmer mx-1 h-8" />}
               {skills?.slice(0, 4).map((k) => (
                 <button
                   key={k.id}
                   onClick={() => runSkill(k)}
                   title={`Run “${k.name}”${k.needs_media ? " (asks for your media)" : ""}`}
-                  className="group flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-left text-sm text-muted hover:bg-panel-2/70 hover:text-fg"
+                  className="group flex w-full items-center gap-3 py-[7px] pr-3 pl-2 text-left text-sm text-stone transition-colors before:h-px before:w-2.5 before:shrink-0 before:bg-ivory/25 before:transition-all hover:text-ivory hover:before:w-4 hover:before:bg-gold"
                 >
-                  <Zap className="size-3.5 shrink-0 text-muted" />
                   <span className="truncate">{k.name}</span>
-                  <span className="ml-auto text-[10px] opacity-0 group-hover:opacity-100">Run</span>
+                  <span className="ml-auto text-[10px] tracking-[0.12em] text-gold uppercase opacity-0 transition-opacity group-hover:opacity-100">Run</span>
                 </button>
               ))}
             </div>
 
-            <div className="mt-5 px-4 text-[11px] font-medium tracking-wider text-muted uppercase">
-              Recents
+            <div className="mt-6 flex items-center gap-3 px-4">
+              <span className="text-[11px] tracking-[0.16em] text-stone uppercase">Recents</span>
+              <span aria-hidden className="h-px flex-1 bg-rule" />
             </div>
             <nav className="mt-1.5 flex-1 space-y-0.5 overflow-y-auto px-2 pb-4">
               {threads === null &&
                 Array.from({ length: 4 }).map((_, i) => (
-                  <div key={i} className="shimmer mx-1 my-1 h-8 rounded-lg" />
+                  <div key={i} className="shimmer mx-1 my-1 h-8" />
                 ))}
               {threads?.length === 0 && <EmptyHistory />}
               {threads && threads.length > 0 && shown?.length === 0 && (
-                <p className="px-3 py-2 text-sm text-muted">No chats match “{query}”.</p>
+                <p className="px-3 py-2 text-sm text-stone">No chats match “{query}”.</p>
               )}
               {shown?.map((t) => (
                 <div
                   key={t.id}
                   className={clsx(
-                    "group flex items-center rounded-lg text-sm",
-                    t.id === activeId
-                      ? "bg-panel-2 text-fg"
-                      : "text-muted hover:bg-panel-2/70 hover:text-fg",
+                    "group flex items-center text-sm transition-colors",
+                    t.id === activeId ? "text-ivory" : "text-stone hover:text-ivory",
                   )}
                 >
-                  <Link href={`/c/${t.id}`} className="flex min-w-0 flex-1 items-center gap-2 px-3 py-2">
-                    <MessageSquare className="size-3.5 shrink-0 opacity-60" />
+                  <Link
+                    href={`/c/${t.id}`}
+                    className={clsx(
+                      "flex min-w-0 flex-1 items-center gap-3 py-[7px] pr-1 pl-2 before:h-px before:shrink-0 before:transition-all before:duration-200",
+                      t.id === activeId ? "before:w-5 before:bg-gold" : "before:w-2.5 before:bg-ivory/25 group-hover:before:w-4 group-hover:before:bg-ivory/60",
+                    )}
+                  >
                     <span className="truncate">{t.title || "Untitled"}</span>
                   </Link>
                   <button
                     onClick={() => remove(t.id)}
-                    className="mr-1 rounded p-1 opacity-0 group-hover:opacity-100 hover:text-danger focus:opacity-100"
+                    className="mr-1 p-1 text-stone opacity-0 transition-opacity group-hover:opacity-100 hover:text-crimson-light focus:opacity-100"
                     aria-label={`Delete ${t.title}`}
                   >
                     <Trash2 className="size-3.5" />
@@ -360,6 +378,37 @@ export function ThreadSidebar() {
   );
 }
 
+/**
+ * Sidebar nav row. Full width: no icons, a hairline tick before each label
+ * that grows into a gold dash on the current page (the docs-sidebar pattern
+ * from 21st.dev's "Animated Sidebar"). Collapsed rail: icon only.
+ */
+function navRow(active: boolean, rail: boolean) {
+  if (rail) {
+    return clsx(
+      "relative flex size-10 items-center justify-center transition-colors",
+      active ? "bg-white/[0.04] text-ivory" : "text-stone hover:bg-white/[0.03] hover:text-ivory",
+    );
+  }
+  return clsx(
+    "group flex w-full items-center gap-3 py-[7px] pr-3 pl-1 text-left text-sm transition-colors [&>svg]:hidden",
+    "before:h-px before:shrink-0 before:transition-all before:duration-200",
+    active
+      ? "text-ivory before:w-5 before:bg-gold"
+      : "text-stone before:w-2.5 before:bg-ivory/25 hover:text-ivory hover:before:w-4 hover:before:bg-ivory/60",
+  );
+}
+
+/** Small-caps group heading with a hairline, matching Skills and Recents. */
+function GroupLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex items-center gap-3 pt-4 pb-1 pl-1">
+      <span className="text-[11px] tracking-[0.16em] text-stone uppercase">{children}</span>
+      <span aria-hidden className="h-px flex-1 bg-rule" />
+    </div>
+  );
+}
+
 function loginHref(pathname: string) {
   return `/login?next=${encodeURIComponent(pathname || "/")}`;
 }
@@ -375,14 +424,14 @@ function AccountFooter({
 }) {
   if (auth.user) {
     return (
-      <div className="flex items-center gap-2 border-t border-border px-3 py-2.5">
-        <span className="bg-aurora grid size-7 shrink-0 place-items-center rounded-full text-accent-fg">
-          <UserRound className="size-3.5" />
+      <div className="flex items-center gap-2.5 border-t border-rule px-3 py-3">
+        <span className="grid size-7 shrink-0 place-items-center border border-rule font-display text-sm text-gold italic">
+          {(auth.user.email ?? "?").charAt(0).toUpperCase()}
         </span>
-        <span className="min-w-0 flex-1 truncate text-xs">{auth.user.email ?? "Signed in"}</span>
+        <span className="min-w-0 flex-1 truncate text-xs text-stone">{auth.user.email ?? "Signed in"}</span>
         <button
           onClick={onSignOut}
-          className="grid size-7 place-items-center rounded-lg text-muted hover:bg-panel-2 hover:text-fg"
+          className="grid size-7 place-items-center text-stone transition-colors hover:text-ivory"
           aria-label="Sign out"
           title="Sign out"
         >
@@ -392,14 +441,14 @@ function AccountFooter({
     );
   }
   return (
-    <div className="border-t border-border px-3 py-2.5">
+    <div className="border-t border-rule px-3 py-3">
       <Link
         href={signInHref}
-        className="flex w-full items-center justify-center gap-2 rounded-lg border border-border py-2 text-sm hover:border-accent/60"
+        className="flex w-full items-center justify-center gap-2 border border-rule py-2 text-sm text-ivory transition-colors hover:border-ivory/40"
       >
         <LogIn className="size-4" /> Sign in
       </Link>
-      <p className="mt-2 text-center text-xs text-muted">Guest session · saved in this browser</p>
+      <p className="mt-2 text-center text-xs text-stone">Guest session · saved in this browser</p>
     </div>
   );
 }
@@ -423,8 +472,8 @@ function IconButton({
       aria-label={label}
       title={label}
       className={clsx(
-        "grid size-8 place-items-center rounded-lg text-muted hover:bg-panel-2 hover:text-fg",
-        active && "bg-panel-2 text-fg",
+        "grid size-8 place-items-center text-stone transition-colors hover:text-ivory",
+        active && "text-ivory",
         className,
       )}
     >
@@ -437,13 +486,13 @@ function EmptyHistory() {
   return (
     <div className="mt-10 flex flex-col items-center px-4 text-center">
       <div className="relative mb-4 h-16 w-20">
-        <div className="absolute top-1 left-1 h-12 w-14 -rotate-6 rounded-lg border border-border bg-panel-2" />
-        <div className="absolute top-2 left-5 grid h-12 w-14 rotate-6 place-items-center rounded-lg border border-border bg-panel-2">
-          <Images className="size-5 text-muted" />
+        <div className="absolute top-1 left-1 h-12 w-14 -rotate-6 border border-rule bg-white/[0.02]" />
+        <div className="absolute top-2 left-5 grid h-12 w-14 rotate-6 place-items-center border border-rule bg-ink-2">
+          <Images className="size-5 text-stone" />
         </div>
       </div>
-      <p className="text-sm text-fg/80">No chats yet</p>
-      <p className="mt-1 text-xs text-muted">Your creations and conversations will appear here.</p>
+      <p className="font-display text-base text-ivory italic">No chats yet</p>
+      <p className="mt-1 text-xs text-stone">Your creations and conversations will appear here.</p>
     </div>
   );
 }
