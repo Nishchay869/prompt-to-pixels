@@ -162,7 +162,7 @@ export function Object3dStudio() {
 
       <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
         <div className="flex items-center gap-4 border-t border-rule pt-4 text-[11px] tracking-[0.2em] text-stone uppercase">
-          <span className="font-display text-sm tracking-normal text-crimson-light normal-case italic">Studio</span>
+          <span className="font-display text-sm tracking-normal text-gold normal-case italic">Studio</span>
           <span>3D object video</span>
         </div>
         <h2 className="mt-8 max-w-3xl font-display text-[2.6rem] leading-[1.02] text-balance sm:text-[3.6rem]">
@@ -175,7 +175,7 @@ export function Object3dStudio() {
         <ol className="mt-8 flex flex-wrap gap-x-8 gap-y-2 text-sm">
           {["Say your idea", "Check the picture", "Build the 3D model", "Make the video"].map((t, i) => (
             <li key={t} className={clsx("flex items-baseline gap-2", i + 1 === step ? "text-ivory" : "text-stone")}>
-              <span className={clsx("font-display italic", i + 1 <= step ? "text-crimson-light" : "text-stone")}>{i + 1}</span> {t}
+              <span className={clsx("font-display italic", i + 1 <= step ? "text-gold" : "text-stone")}>{i + 1}</span> {t}
             </li>
           ))}
         </ol>
@@ -239,7 +239,7 @@ export function Object3dStudio() {
                 {phase.ideas.questions.map((q, qi) => (
                   <fieldset key={q.id} className="border-t border-rule py-6">
                     <legend className="flex gap-3 text-[17px]">
-                      <span className="font-display text-crimson-light italic">{String(qi + 1).padStart(2, "0")}</span>
+                      <span className="font-display text-gold italic">{String(qi + 1).padStart(2, "0")}</span>
                       {q.question}
                     </legend>
                     <div className="mt-4 flex flex-wrap gap-2 pl-8">
@@ -258,7 +258,7 @@ export function Object3dStudio() {
                             )}
                           >
                             {o.label}
-                            {oi === 0 && <span className={on ? "text-ink/60" : "text-crimson-light"}> · suggested</span>}
+                            {oi === 0 && <span className={on ? "text-ink/60" : "text-gold"}> · suggested</span>}
                           </button>
                         );
                       })}

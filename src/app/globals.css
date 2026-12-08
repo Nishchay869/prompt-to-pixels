@@ -46,6 +46,10 @@
   --color-crimson: #a31c1b;
   --color-crimson-hover: #b8231f;
   --color-crimson-light: #d0403c;
+  /* Pure gold, used lightly: small details only (numerals, tags, fine
+     lines). Crimson stays for actions. To revert, delete this token and
+     change "text-gold" back to "text-crimson-light". */
+  --color-gold: #d4af37;
 }
 
 html,
@@ -260,6 +264,32 @@ input:-webkit-autofill:focus {
 .animate-timeline {
   animation: animate-timeline 5s linear infinite;
 }
+/* Metallic gold text with a slow sheen passing across it (hero headline). */
+.gold-shine {
+  background: linear-gradient(
+    105deg,
+    #a67c2a 0%,
+    #d4af37 22%,
+    #f6e7b0 38%,
+    #fffaf0 46%,
+    #f1d58a 54%,
+    #d4af37 70%,
+    #9c7424 100%
+  );
+  background-size: 250% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* Keep the italic descenders and overhang inside the painted area. */
+  padding: 0 0.08em 0.12em 0;
+  animation: gold-sheen 7s ease-in-out infinite;
+}
+@keyframes gold-sheen {
+  0%, 35% { background-position: 100% 0; }
+  65%, 100% { background-position: 0% 0; }
+}
+
 /* Slow, barely-there zoom on the hero photograph. */
 @keyframes hero-drift {
   from { scale: 1.08; }
@@ -285,5 +315,5 @@ input:-webkit-autofill:focus {
 }
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transition: none; }
-  .step-progress, .faq[open] .faq-body, .hero-drift, .enhance-scan, .animate-drift, .animate-timeline { animation: none; }
+  .step-progress, .faq[open] .faq-body, .hero-drift, .enhance-scan, .animate-drift, .animate-timeline, .gold-shine { animation: none; }
 }

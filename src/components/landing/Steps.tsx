@@ -42,7 +42,7 @@ export function Steps() {
                     onClick={() => setActive(i)}
                     className="grid w-full grid-cols-[3rem_1fr] items-baseline py-5 text-left"
                   >
-                    <span className={clsx("font-display text-xl italic", on ? "text-crimson-light" : "text-stone")}>
+                    <span className={clsx("font-display text-xl italic", on ? "text-gold" : "text-stone")}>
                       {String(i + 1).padStart(2, "0")}
                     </span>
                     <span>

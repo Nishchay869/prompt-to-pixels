@@ -41,7 +41,7 @@ export function Reveal({
 export function SectionMark({ n, label, placeholder }: { n: string; label: string; placeholder?: boolean }) {
   return (
     <div className="mb-10 flex items-center gap-4 border-t border-rule pt-4 text-[11px] tracking-[0.2em] text-stone uppercase sm:mb-14">
-      <span className="font-display text-sm tracking-normal text-crimson-light normal-case italic">No. {n}</span>
+      <span className="font-display text-sm tracking-normal text-gold normal-case italic">No. {n}</span>
       <span>{label}</span>
       {placeholder && <PlaceholderChip />}
     </div>

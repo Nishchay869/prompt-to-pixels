@@ -342,11 +342,11 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
               <div className="grid gap-12 lg:grid-cols-12">
                 <div className="min-w-0 lg:col-span-7">
                   <p className="flex items-center gap-3 text-[11px] tracking-[0.2em] text-stone uppercase">
-                    <span aria-hidden className="h-px w-8 bg-crimson" />
+                    <span aria-hidden className="h-px w-8 bg-gold" />
                     {hero.kicker}
                   </p>
                   <h2 className="mt-6 font-display text-[3.1rem] leading-[0.98] font-normal tracking-[-0.015em] text-balance sm:text-[4.6rem]">
-                    {hero.title} <em className="text-ivory/85 italic">{hero.titleItalic}</em>
+                    {hero.title} <em className="gold-shine italic">{hero.titleItalic}</em>
                   </h2>
                   <p className="mt-6 max-w-lg text-[16px] leading-relaxed text-stone text-pretty">{hero.body}</p>
                   <div className="mt-10">
@@ -359,19 +359,23 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
                       autoFocus
                       placeholder={hero.placeholder}
                     />
-                    {skillHint && <p className="mt-3 text-xs text-crimson-light">{skillHint}</p>}
+                    {skillHint && <p className="mt-3 text-xs text-gold">{skillHint}</p>}
                     <QuickStarts onPick={pickIdea} />
                   </div>
                 </div>
                 <figure className="lg:col-span-4 lg:col-start-9">
-                  <Photo
-                    {...photos.hero}
-                    alt="Model in a black blazer and wide ivory trousers against a sunlit wall"
-                    priority
-                    imgClassName="hero-drift"
-                    className="aspect-[4/5]"
-                  />
-                  <figcaption className="mt-3 flex justify-between text-xs text-stone">
+                  <div className="relative mr-3">
+                    {/* Gold hairline frame offset behind the photo, like a gallery mount. */}
+                    <span aria-hidden className="pointer-events-none absolute inset-0 translate-x-3 translate-y-3 border border-gold/45" />
+                    <Photo
+                      {...photos.hero}
+                      alt="Model in a black blazer and wide ivory trousers against a sunlit wall"
+                      priority
+                      imgClassName="hero-drift"
+                      className="aspect-[4/5]"
+                    />
+                  </div>
+                  <figcaption className="mt-6 flex justify-between text-xs text-stone">
                     <span>
                       <span className="font-display italic">Fig. 0</span> · The autumn edit
                     </span>

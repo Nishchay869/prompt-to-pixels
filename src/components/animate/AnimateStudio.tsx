@@ -185,7 +185,7 @@ export function AnimateStudio() {
 
       <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
         <div className="flex items-center gap-4 border-t border-rule pt-4 text-[11px] tracking-[0.2em] text-stone uppercase">
-          <span className="font-display text-sm tracking-normal text-crimson-light normal-case italic">Studio</span>
+          <span className="font-display text-sm tracking-normal text-gold normal-case italic">Studio</span>
           <span>Photo to video</span>
         </div>
         <h2 className="mt-8 max-w-3xl font-display text-[2.6rem] leading-[1.02] text-balance sm:text-[3.6rem]">
@@ -198,7 +198,7 @@ export function AnimateStudio() {
         <ol className="mt-8 flex flex-wrap gap-x-8 gap-y-2 text-sm text-stone">
           {["Add a picture", "Choose how it moves", "Get your video"].map((t, i) => (
             <li key={t} className="flex items-baseline gap-2">
-              <span className="font-display text-crimson-light italic">{i + 1}</span> {t}
+              <span className="font-display text-gold italic">{i + 1}</span> {t}
             </li>
           ))}
         </ol>
@@ -404,14 +404,14 @@ function Choices(props: {
       <div className="mt-10 border-b border-rule">
         <fieldset className="border-t border-rule py-6">
           <legend className="flex gap-3 text-[17px]">
-            <span className="font-display text-crimson-light italic">01</span> How should it move?
+            <span className="font-display text-gold italic">01</span> How should it move?
           </legend>
           <p className="mt-1 pl-8 text-sm text-stone">Here are some ideas for your picture. Pick one, or write your own.</p>
           <div className="mt-4 grid gap-2 pl-8 sm:grid-cols-2">
             {ideas.ideas.map((it, i) => (
               <button key={it.label} type="button" aria-pressed={props.idea === i} title={it.prompt} onClick={() => props.setIdea(i)} className={chip(props.idea === i)}>
                 {it.label}
-                {i === 0 && <span className={props.idea === i ? "text-ink/60" : "text-crimson-light"}> · our pick</span>}
+                {i === 0 && <span className={props.idea === i ? "text-ink/60" : "text-gold"}> · our pick</span>}
               </button>
             ))}
             <button type="button" aria-pressed={props.idea === -1} onClick={() => props.setIdea(-1)} className={chip(props.idea === -1)}>
@@ -432,7 +432,7 @@ function Choices(props: {
 
         <fieldset className="border-t border-rule py-6">
           <legend className="flex gap-3 text-[17px]">
-            <span className="font-display text-crimson-light italic">02</span> What should it look like?
+            <span className="font-display text-gold italic">02</span> What should it look like?
           </legend>
           <div className="mt-4 grid gap-2 pl-8 sm:grid-cols-2">
             {STYLES.map((s) => (
@@ -446,7 +446,7 @@ function Choices(props: {
 
         <fieldset className="border-t border-rule py-6">
           <legend className="flex gap-3 text-[17px]">
-            <span className="font-display text-crimson-light italic">03</span> How long?
+            <span className="font-display text-gold italic">03</span> How long?
           </legend>
           <div className="mt-4 flex gap-2 pl-8">
             {([5, 10] as const).map((d) => (

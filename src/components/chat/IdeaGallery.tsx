@@ -111,7 +111,7 @@ export function QuickStarts({ onPick }: { onPick: (i: Idea) => void }) {
           <button
             key={i.title}
             onClick={() => onPick(i)}
-            className="shrink-0 border border-rule px-3 py-1.5 text-[13px] text-stone transition-colors hover:border-ivory/60 hover:text-ivory"
+            className="shrink-0 border border-rule px-3 py-1.5 text-[13px] text-stone transition-colors hover:border-gold/70 hover:text-ivory"
           >
             {i.title}
           </button>

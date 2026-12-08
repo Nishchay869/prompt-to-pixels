@@ -156,7 +156,7 @@ function Craft() {
           <div className="mt-12 grid gap-x-10 gap-y-9 sm:grid-cols-2">
             {features.map((f, i) => (
               <div key={f.title}>
-                <p className="font-display text-sm text-crimson-light italic">{String(i + 1).padStart(2, "0")}</p>
+                <p className="font-display text-sm text-gold italic">{String(i + 1).padStart(2, "0")}</p>
                 <h3 className="mt-1 text-[17px] text-ivory">{f.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-stone">{f.body}</p>
               </div>
@@ -300,7 +300,7 @@ function EnhanceTeaser() {
             {["Reads the photo and spots problems", "Asks, with suggestions you can tap", "Retouches only what you chose", "Upscales 2× or 4× for print"].map(
               (t, i) => (
                 <li key={t} className="flex gap-4 border-t border-rule py-3.5">
-                  <span className="font-display text-crimson-light italic">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="font-display text-gold italic">{String(i + 1).padStart(2, "0")}</span>
                   {t}
                 </li>
               ),
@@ -342,7 +342,7 @@ function EnhanceTeaser() {
                         )}
                       >
                         {o}
-                        {oi === 0 && <span className={picked[qi] === oi ? "text-ink/60" : "text-crimson-light"}> · suggested</span>}
+                        {oi === 0 && <span className={picked[qi] === oi ? "text-ink/60" : "text-gold"}> · suggested</span>}
                       </button>
                     ))}
                   </div>
@@ -394,7 +394,7 @@ function AnimateTeaser() {
               ["Get your video", "5 or 10 seconds, ready in about two minutes."],
             ].map(([t, d], i) => (
               <li key={t} className="flex gap-4 border-t border-rule py-4">
-                <span className="font-display text-crimson-light italic">{String(i + 1).padStart(2, "0")}</span>
+                <span className="font-display text-gold italic">{String(i + 1).padStart(2, "0")}</span>
                 <span>
                   <span className="block">{t}</span>
                   <span className="block text-sm text-stone">{d}</span>
@@ -455,7 +455,7 @@ function Object3dTeaser() {
           <ol className="mt-8 border-b border-rule text-[15px]">
             {flow.map(([t, d], i) => (
               <li key={t} className="flex gap-4 border-t border-rule py-4">
-                <span className="font-display text-crimson-light italic">{String(i + 1).padStart(2, "0")}</span>
+                <span className="font-display text-gold italic">{String(i + 1).padStart(2, "0")}</span>
                 <span>
                   <span className="block">{t}</span>
                   <span className="block text-sm text-stone">{d}</span>
@@ -615,7 +615,7 @@ function Footer() {
   return (
     <footer className="border-t border-rule pt-10 pb-6">
       <p className="font-display text-[11vw] leading-none tracking-[-0.03em] whitespace-nowrap text-ivory/90 lg:text-[7.5rem]">
-        Prompt to <em className="italic">Pixel</em>
+        Prompt to <em className="text-gold italic">Pixel</em>
       </p>
       <div className="mt-8 flex flex-wrap items-center justify-between gap-6 text-sm text-stone">
         <p>On-model photography for fashion, without the studio.</p>

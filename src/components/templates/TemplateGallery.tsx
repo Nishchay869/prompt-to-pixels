@@ -73,7 +73,7 @@ export function TemplateGallery({ variant = "full" }: { variant?: "full" | "prev
             <Photo src={templateImage(t)} hint={`Example for “${t.title}”`} alt={`${t.title} example`} zoom className="aspect-[2/3]" />
             <span className="mt-3 flex items-baseline justify-between gap-2 border-t border-rule pt-2">
               <span className="font-display text-lg leading-tight italic">{t.title}</span>
-              <span className="shrink-0 text-[10px] tracking-[0.15em] text-stone uppercase">
+              <span className="hidden shrink-0 text-[10px] tracking-[0.15em] text-stone uppercase sm:inline">
                 {CATEGORIES.find((c) => c.id === t.category)?.label}
               </span>
             </span>
