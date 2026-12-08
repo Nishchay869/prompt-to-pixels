@@ -121,7 +121,7 @@ export function ThreadSidebar() {
         <div className={clsx("flex items-center pt-4 pb-3", rail ? "flex-col gap-3 px-2" : "justify-between px-3")}>
           <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight" aria-label="GoStudio home">
             <Logo />
-            {!rail && <span>GoStudio</span>}
+            {!rail && <span className="font-display text-lg font-normal tracking-normal">GoStudio</span>}
           </Link>
           <div className={clsx("flex items-center", rail ? "flex-col gap-1" : "gap-0.5")}>
             {!rail && (
@@ -148,12 +148,12 @@ export function ThreadSidebar() {
             href="/"
             title="New creation"
             className={clsx(
-              "group relative flex items-center gap-2 overflow-hidden rounded-xl text-sm font-medium",
+              "group relative flex items-center gap-2 overflow-hidden text-sm",
               rail ? "size-10 justify-center" : "px-3 py-2.5",
-              "bg-gradient-to-r from-accent/20 via-accent/10 to-accent-2/10 text-fg ring-1 ring-accent/25 hover:ring-accent/50",
+              "border border-border text-fg transition-colors hover:border-fg/50",
             )}
           >
-            <SquarePen className="size-4 text-accent" />
+            <SquarePen className="size-4 text-muted transition-colors group-hover:text-fg" />
             {!rail && "New creation"}
           </Link>
           <button
@@ -375,8 +375,8 @@ function IconButton({
 /** GoStudio mark: an aperture-like "G" built from two arcs. */
 function Logo() {
   return (
-    <span className="bg-aurora grid size-8 place-items-center rounded-[10px] shadow-lg shadow-accent/20">
-      <svg viewBox="0 0 24 24" className="size-4.5 text-accent-fg" fill="none" aria-hidden>
+    <span className="grid size-8 place-items-center bg-fg">
+      <svg viewBox="0 0 24 24" className="size-4.5 text-bg" fill="none" aria-hidden>
         <path
           d="M18 8.5A7 7 0 1 0 19 13h-6.5"
           stroke="currentColor"

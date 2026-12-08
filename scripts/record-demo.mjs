@@ -7,7 +7,7 @@
  *
  * Works against the mock agent (FAL_MOCK=1, placeholder media) or a real
  * deployment with a fal key (real generations; slower and costs credits).
- * Output: demo/gostudio-demo.webm (1440×900). Uses the installed Google Chrome
+ * Output: demo/P2P-demo.webm (1440×900). Uses the installed Google Chrome
  * (or DEMO_CHROME_PATH). DEMO_PACE scales the pauses (default 1.7).
  */
 import { mkdir, readdir, rename, rm } from "node:fs/promises";

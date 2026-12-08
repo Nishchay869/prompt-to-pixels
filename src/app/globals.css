@@ -4,15 +4,17 @@
    Dark-first so generated media reads like it does in an editing suite. */
 :root {
   color-scheme: dark;
-  --bg: #08080c;
-  --panel: #101017;
-  --panel-2: #181822;
-  --border: #252532;
-  --fg: #ececf3;
-  --muted: #8a8a9c;
-  --accent: #9b7bff;
-  --accent-2: #2dd4e6;
-  --accent-fg: #0a0a10;
+  /* Warm ink neutrals and a champagne→bronze accent, matching the editorial
+     landing page. */
+  --bg: #0d0c0b;
+  --panel: #141210;
+  --panel-2: #1c1916;
+  --border: #2b2723;
+  --fg: #efe9df;
+  --muted: #8e877d;
+  --accent: #d9c7ab;
+  --accent-2: #b98a5e;
+  --accent-fg: #0d0c0b;
   --danger: #ff6b7a;
   --ok: #3ddc97;
 }
@@ -31,6 +33,14 @@
   --color-ok: var(--ok);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-bodoni), "Bodoni 72", Didot, Georgia, serif;
+  /* Editorial landing palette: warm ink, ivory, stone, one clay accent. */
+  --color-ink: #0d0c0b;
+  --color-ink-2: #161412;
+  --color-ivory: #efe9df;
+  --color-stone: #8e877d;
+  --color-rule: rgb(239 233 223 / 0.14);
+  --color-clay: #c4673f;
 }
 
 html,
@@ -121,6 +131,36 @@ body {
   }
 }
 
+/* --- Spiral generation loader (components/ui/Spiral.tsx) ---------------- */
+@keyframes spiral-dot {
+  0%,
+  100% {
+    transform: scale(0.35);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes spiral-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+.spiral-dot {
+  animation: spiral-dot ease-in-out infinite;
+}
+.spiral-spin {
+  animation: spiral-spin 14s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .spiral-dot,
+  .spiral-spin {
+    animation: none;
+  }
+}
+
 /* --- Aurora surfaces ---------------------------------------------------- */
 
 /* Faint dot grid that fades out toward the bottom of the canvas. */
@@ -133,8 +173,8 @@ body {
 /* Soft aurora glow behind the hero. */
 .aurora {
   background:
-    radial-gradient(40% 60% at 30% 40%, rgb(155 123 255 / 0.28), transparent 70%),
-    radial-gradient(35% 55% at 70% 35%, rgb(45 212 230 / 0.18), transparent 70%);
+    radial-gradient(40% 60% at 30% 40%, rgb(217 199 171 / 0.28), transparent 70%),
+    radial-gradient(35% 55% at 70% 35%, rgb(185 138 94 / 0.18), transparent 70%);
   filter: blur(40px);
 }
 
@@ -153,16 +193,16 @@ body {
 .ring-aurora {
   background: linear-gradient(
     120deg,
-    rgb(155 123 255 / 0.45),
+    rgb(217 199 171 / 0.45),
     rgb(255 255 255 / 0.06) 40%,
-    rgb(45 212 230 / 0.4)
+    rgb(185 138 94 / 0.4)
   );
   transition: box-shadow 0.25s ease;
 }
 .ring-aurora:focus-within {
   box-shadow:
-    0 0 0 1px rgb(155 123 255 / 0.35),
-    0 20px 80px -20px rgb(155 123 255 / 0.45);
+    0 0 0 1px rgb(217 199 171 / 0.35),
+    0 20px 80px -20px rgb(217 199 171 / 0.45);
 }
 
 .no-scrollbar {
@@ -180,4 +220,40 @@ input:-webkit-autofill:focus {
   caret-color: var(--fg);
   -webkit-box-shadow: 0 0 0 1000px var(--panel) inset;
   transition: background-color 9999s ease-out 0s;
+}
+
+/* --- Landing page (components/landing) ---------------------------------- */
+.reveal {
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+.reveal[data-shown="true"] {
+  opacity: 1;
+}
+/* Slow, barely-there zoom on the hero photograph. */
+@keyframes hero-drift {
+  from { scale: 1.08; }
+  to { scale: 1; }
+}
+.hero-drift {
+  animation: hero-drift 14s cubic-bezier(0.2, 0.6, 0.2, 1) both;
+}
+@keyframes step-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.step-progress {
+  transform-origin: left;
+  animation: step-progress linear forwards;
+}
+.faq[open] .faq-body {
+  animation: faq-open 0.3s ease-out;
+}
+@keyframes faq-open {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transition: none; }
+  .step-progress, .faq[open] .faq-body, .hero-drift { animation: none; }
 }

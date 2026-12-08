@@ -170,9 +170,18 @@ export const PromptComposer = forwardRef<ComposerHandle, Props>(function PromptC
   }
 
   return (
-    <div className={clsx("ring-aurora relative z-20 rounded-[22px] p-px", dragging && "ring-2 ring-accent")}>
     <div
-      className="relative rounded-[21px] bg-panel/95 backdrop-blur"
+      className={clsx(
+        "relative z-20",
+        // The landing hero uses the editorial look: hairline frame, square corners.
+        hero
+          ? "border border-ivory/25 transition-colors focus-within:border-ivory/60"
+          : "ring-aurora rounded-[22px] p-px",
+        dragging && "ring-2 ring-accent",
+      )}
+    >
+    <div
+      className={clsx("relative backdrop-blur", hero ? "bg-ink-2/90" : "rounded-[21px] bg-panel/95")}
       onDragOver={(e) => {
         if (e.dataTransfer.types.includes("Files")) {
           e.preventDefault();
@@ -364,7 +373,10 @@ export const PromptComposer = forwardRef<ComposerHandle, Props>(function PromptC
           <button
             onClick={submit}
             disabled={!canSend}
-            className="bg-aurora grid size-9 place-items-center rounded-full text-accent-fg shadow-lg shadow-accent/20 transition-opacity disabled:opacity-25 disabled:shadow-none"
+            className={clsx(
+              "grid size-9 place-items-center transition-opacity disabled:opacity-25 disabled:shadow-none",
+              hero ? "bg-ivory text-ink" : "bg-aurora rounded-full text-accent-fg shadow-lg shadow-accent/20",
+            )}
             aria-label="Send"
             title={uploading ? "Waiting for uploads…" : "Send (Enter)"}
           >

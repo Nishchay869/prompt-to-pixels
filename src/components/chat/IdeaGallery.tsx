@@ -111,16 +111,15 @@ export function QuickStarts({ onPick }: { onPick: (i: Idea) => void }) {
           <button
             key={i.title}
             onClick={() => onPick(i)}
-            className="flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-panel/60 px-3.5 py-1.5 text-[13px] text-muted transition-colors hover:border-accent/60 hover:text-fg"
+            className="shrink-0 border border-rule px-3 py-1.5 text-[13px] text-stone transition-colors hover:border-ivory/60 hover:text-ivory"
           >
-            <i.icon className="size-3.5" />
             {i.title}
           </button>
         ))}
       </div>
       <button
         onClick={() => row.current?.scrollBy({ left: 240, behavior: "smooth" })}
-        className="absolute top-0 right-0 hidden h-8 w-12 items-center justify-end bg-gradient-to-l from-bg via-bg/80 to-transparent text-muted hover:text-fg sm:flex"
+        className="absolute top-0 right-0 hidden h-8 w-12 items-center justify-end bg-gradient-to-l from-ink via-ink/80 to-transparent text-stone hover:text-ivory sm:flex"
         aria-label="More ideas"
       >
         <ChevronRight className="size-4" />
@@ -136,18 +135,18 @@ export function IdeaGallery({ onPick }: { onPick: (i: Idea) => void }) {
   const tabs = useRef<HTMLDivElement>(null);
 
   return (
-    <section className="mt-16" aria-labelledby="ideas-heading">
+    <section className="mt-20 border-t border-rule pt-6" aria-labelledby="ideas-heading">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="ideas-heading" className="text-lg font-semibold tracking-tight">
-            Start from an idea
+          <h2 id="ideas-heading" className="font-display text-2xl italic">
+            Or start from one of these
           </h2>
-          <p className="mt-0.5 text-sm text-muted">{cat.blurb}</p>
+          <p className="mt-1 text-sm text-stone">{cat.blurb}</p>
         </div>
         <div className="flex items-center gap-1">
           <button
             onClick={() => tabs.current?.scrollBy({ left: -200, behavior: "smooth" })}
-            className="rounded-full p-1 text-muted hover:text-fg sm:hidden"
+            className="p-1 text-stone hover:text-ivory sm:hidden"
             aria-label="Previous categories"
           >
             <ChevronLeft className="size-4" />
@@ -156,7 +155,7 @@ export function IdeaGallery({ onPick }: { onPick: (i: Idea) => void }) {
             ref={tabs}
             role="tablist"
             aria-label="Idea categories"
-            className="no-scrollbar flex max-w-[78vw] gap-1 overflow-x-auto rounded-full border border-border bg-panel/60 p-1"
+            className="no-scrollbar flex max-w-[78vw] gap-5 overflow-x-auto"
           >
             {CATEGORIES.map((c) => (
               <button
@@ -165,8 +164,8 @@ export function IdeaGallery({ onPick }: { onPick: (i: Idea) => void }) {
                 aria-selected={c.id === active}
                 onClick={() => setActive(c.id)}
                 className={clsx(
-                  "shrink-0 rounded-full px-3.5 py-1.5 text-[13px] transition-colors",
-                  c.id === active ? "bg-fg text-bg" : "text-muted hover:text-fg",
+                  "shrink-0 border-b py-1 text-[13px] transition-colors",
+                  c.id === active ? "border-ivory text-ivory" : "border-transparent text-stone hover:text-ivory",
                 )}
               >
                 {c.label}
@@ -176,7 +175,7 @@ export function IdeaGallery({ onPick }: { onPick: (i: Idea) => void }) {
         </div>
       </div>
 
-      <div role="tabpanel" className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+      <div role="tabpanel" className="mt-6 grid grid-cols-1 border-t border-l border-rule sm:grid-cols-2 xl:grid-cols-5">
         {cat.ideas.map((idea) => (
           <IdeaCard key={idea.title} idea={idea} onPick={onPick} />
         ))}
@@ -186,53 +185,19 @@ export function IdeaGallery({ onPick }: { onPick: (i: Idea) => void }) {
 }
 
 function IdeaCard({ idea, onPick }: { idea: Idea; onPick: (i: Idea) => void }) {
-  const [a, b] = idea.hues;
   const isVideo = idea.options?.intent === "video";
+  const tags = [isVideo ? "Video" : "Image", idea.needsMedia ? "Your photo" : null].filter(Boolean);
   return (
     <button
       onClick={() => onPick(idea)}
-      className="group overflow-hidden rounded-2xl border border-border bg-panel text-left transition-all hover:-translate-y-0.5 hover:border-accent/50 hover:shadow-xl hover:shadow-accent/10"
+      className="group flex min-h-44 flex-col border-r border-b border-rule p-4 text-left transition-colors hover:bg-ink-2"
     >
-      <div
-        className="relative aspect-[4/3] overflow-hidden"
-        style={{
-          background: `
-            radial-gradient(60% 80% at 20% 15%, hsl(${a} 85% 62% / .9), transparent 60%),
-            radial-gradient(70% 90% at 85% 90%, hsl(${b} 80% 52% / .85), transparent 65%),
-            linear-gradient(160deg, hsl(${a} 40% 14%), hsl(${b} 45% 10%))`,
-        }}
-      >
-        {/* Layered "lens" shapes give each poster depth without imagery. */}
-        <div
-          aria-hidden
-          className="absolute -right-6 -bottom-10 size-36 rounded-full border border-white/20 transition-transform duration-500 group-hover:scale-110"
-        />
-        <div
-          aria-hidden
-          className="absolute -right-2 -bottom-4 size-20 rounded-full bg-white/10 backdrop-blur-sm transition-transform duration-500 group-hover:-translate-y-1"
-        />
-        <idea.icon
-          aria-hidden
-          className="absolute top-4 left-4 size-7 text-white/90 drop-shadow"
-          strokeWidth={1.5}
-        />
-        <div className="absolute top-3 right-3 flex gap-1">
-          {isVideo && (
-            <span className="rounded-full bg-black/40 px-2 py-0.5 text-[10px] font-medium tracking-wide text-white uppercase backdrop-blur">
-              Video
-            </span>
-          )}
-          {idea.needsMedia && (
-            <span className="rounded-full bg-black/40 px-2 py-0.5 text-[10px] font-medium tracking-wide text-white uppercase backdrop-blur">
-              Your media
-            </span>
-          )}
-        </div>
-      </div>
-      <div className="flex items-center justify-between gap-2 px-3.5 py-3">
-        <span className="truncate text-sm font-medium">{idea.title}</span>
-        <ArrowRight className="size-3.5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent" />
-      </div>
+      <span className="text-[10px] tracking-[0.18em] text-stone uppercase">{tags.join(" · ")}</span>
+      <span className="mt-3 font-display text-xl leading-tight text-ivory italic">{idea.title}</span>
+      <span className="mt-2 line-clamp-3 text-[13px] leading-relaxed text-stone">{idea.prompt}</span>
+      <span className="mt-auto flex items-center gap-1.5 pt-4 text-xs text-stone transition-colors group-hover:text-ivory">
+        Use this prompt <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" />
+      </span>
     </button>
   );
 }

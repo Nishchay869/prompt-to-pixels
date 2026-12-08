@@ -29,6 +29,7 @@ import { PendingInputCard } from "./PendingInputCard";
 import { PlanEditor } from "./PlanEditor";
 import type { PlanActionInput } from "@/lib/chat-store";
 import { ModelViewer } from "@/components/media/ModelViewer";
+import { Spiral } from "@/components/ui/Spiral";
 import { money } from "@/lib/money";
 import type {
   AgentActivity,
@@ -374,36 +375,103 @@ function operationLabel(op: AgentOperationItem) {
   return `${verb} image`;
 }
 
-function OperationCard({ op }: { op: AgentOperationItem }) {
-  const isVideo = /video/i.test(operationLabel(op));
-  const failed = op.status === "failed";
-  const pct =
+/** Typical wall-clock seconds per kind of job, used when fal sends no progress. */
+function expectedSeconds(label: string) {
+  if (/video/i.test(label)) return 75;
+  if (/3D/.test(label)) return 45;
+  if (/audio/i.test(label)) return 20;
+  return 14;
+}
+
+/**
+ * Percent complete for an operation. Uses real `progress` when the job reports
+ * it; otherwise eases toward 95% over the expected duration so the number keeps
+ * moving without ever claiming to be done before the result arrives.
+ */
+function useOperationPercent(op: AgentOperationItem, label: string) {
+  const real =
     op.progress?.total && op.progress.total > 0
-      ? Math.min(100, Math.round((op.progress.completed / op.progress.total) * 100))
+      ? Math.min(100, (op.progress.completed / op.progress.total) * 100)
       : null;
+  const active = op.status === "queued" || op.status === "in_progress";
+  const [startedAt] = useState(() => Date.now());
+  const [now, setNow] = useState(startedAt);
+  useEffect(() => {
+    if (!active) return;
+    const id = setInterval(() => setNow(Date.now()), 200);
+    return () => clearInterval(id);
+  }, [active]);
+  if (op.status === "completed") return 100;
+  const elapsed = (now - startedAt) / 1000;
+  const estimate =
+    op.status === "queued"
+      ? Math.min(6, elapsed * 1.5)
+      : 95 * (1 - Math.exp((-2.4 * elapsed) / expectedSeconds(label)));
+  // Never go backwards when real progress arrives mid-way.
+  return Math.floor(real === null ? estimate : Math.max(real, Math.min(estimate, real + 5)));
+}
+
+function OperationCard({ op }: { op: AgentOperationItem }) {
+  const label = operationLabel(op);
+  const isVideo = /video/i.test(label);
+  const failed = op.status === "failed";
+  const cancelled = op.status === "cancelled";
+  const pct = useOperationPercent(op, label);
+
+  if (failed || cancelled) {
+    return (
+      <div
+        title={op.name}
+        className={clsx(
+          "relative flex aspect-video max-w-sm flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border text-sm",
+          failed ? "border-danger/40 text-danger" : "border-border text-muted",
+        )}
+      >
+        {failed ? <AlertTriangle className="size-5" /> : isVideo ? <Clapperboard className="size-5" /> : <Ban className="size-5" />}
+        <span>{label}</span>
+        {failed && op.error && <span className="px-4 text-center text-xs">{op.error.message}</span>}
+      </div>
+    );
+  }
+
   return (
     <div
       title={op.name}
-      className={clsx(
-        "relative flex aspect-video max-w-sm flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border text-sm",
-        failed ? "border-danger/40 text-danger" : "border-border text-muted",
-        !failed && op.status !== "cancelled" && "shimmer",
-      )}
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={pct}
+      className="relative flex aspect-video max-w-sm flex-col items-center justify-center overflow-hidden rounded-xl border border-border bg-panel"
     >
-      {failed ? (
-        <AlertTriangle className="size-5" />
-      ) : isVideo ? (
-        <Clapperboard className="size-5" />
-      ) : (
-        <ImageIcon className="size-5" />
-      )}
-      <span>{operationLabel(op)}</span>
-      {failed && op.error && <span className="px-4 text-center text-xs">{op.error.message}</span>}
-      {pct !== null && !failed && (
-        <div className="absolute inset-x-0 bottom-0 h-1 bg-border">
-          <div className="h-full bg-accent transition-all" style={{ width: `${pct}%` }} />
+      {/* soft accent glow behind the spiral */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-70"
+        style={{
+          background:
+            "radial-gradient(45% 60% at 50% 45%, rgb(217 199 171 / 0.16), transparent 70%), radial-gradient(30% 40% at 62% 60%, rgb(185 138 94 / 0.08), transparent 70%)",
+        }}
+      />
+      <div className="relative grid size-32 place-items-center">
+        <div className="absolute inset-0">
+          <Spiral progress={pct} innerRadius={26} outerRadius={47} dots={32} turns={1.6} className="size-full" />
         </div>
-      )}
+        <span className="relative font-semibold tabular-nums text-fg">
+          <span className="text-2xl">{pct}</span>
+          <span className="text-xs text-muted">%</span>
+        </span>
+      </div>
+      <span className="relative mt-1 flex items-center gap-1.5 text-xs text-muted">
+        {isVideo ? <Clapperboard className="size-3.5" /> : <ImageIcon className="size-3.5" />}
+        {label}
+      </span>
+      <div className="absolute inset-x-0 bottom-0 h-0.5 bg-border/60">
+        <div
+          className="h-full bg-gradient-to-r from-accent to-accent-2 transition-[width] duration-300 ease-out"
+          style={{ width: `${pct}%` }}
+        />
+      </div>
     </div>
   );
 }

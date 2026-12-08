@@ -23,7 +23,7 @@ function HeroPanel() {
       className="relative m-3 flex h-[42dvh] min-h-[300px] flex-col overflow-hidden rounded-[28px] lg:sticky lg:top-3 lg:h-[calc(100dvh-1.5rem)]"
       style={{
         background:
-          "radial-gradient(80% 60% at 20% 10%, rgb(155 123 255 / .55), transparent 60%), radial-gradient(70% 60% at 90% 80%, rgb(45 212 230 / .40), transparent 60%), linear-gradient(160deg, #1b1533, #0b1622)",
+          "radial-gradient(80% 60% at 20% 10%, rgb(217 199 171 / .55), transparent 60%), radial-gradient(70% 60% at 90% 80%, rgb(185 138 94 / .40), transparent 60%), linear-gradient(160deg, #1d1915, #0d0c0b)",
       }}
     >
       <div aria-hidden className="canvas-grid absolute inset-0 opacity-70" />

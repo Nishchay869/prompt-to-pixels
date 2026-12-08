@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowDown, Images, Loader2, LogIn, Menu, Sparkles } from "lucide-react";
+import { ArrowDown, Images, Loader2, LogIn, Menu } from "lucide-react";
 import { useStudio } from "@/components/StudioProvider";
 import {
   DRAFT,
@@ -20,6 +20,9 @@ import { MessageBubble } from "./MessageBubble";
 import { PromptComposer, type ComposerHandle } from "./PromptComposer";
 import { IdeaGallery, QuickStarts, type Idea } from "./IdeaGallery";
 import { CreditsBadge } from "./CreditsBadge";
+import { Landing, LANDING_NAV } from "@/components/landing/Landing";
+import { hero, photos } from "@/components/landing/content";
+import { Photo } from "@/components/landing/primitives";
 import { sanitizeOptions, type ComposeOptions } from "@/lib/presets";
 import clsx from "clsx";
 
@@ -37,6 +40,7 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
     registerSkillRunner,
     openSkillEditor,
     auth,
+    focusComposer,
   } = useStudio();
   const [skillHint, setSkillHint] = useState<string | null>(null);
   const composer = useRef<ComposerHandle>(null);
@@ -69,13 +73,14 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
   // Only a conversation follows new content. The landing page (no messages)
   // always opens at the top instead of jumping to the end of the gallery.
   const hasMessages = messages.length > 0;
+  // Reset to the top only when arriving on the landing page — not on every
+  // scroll-state change, or reaching the bottom would bounce back to the top.
+  useLayoutEffect(() => {
+    if (!hasMessages && scroller.current) scroller.current.scrollTop = 0;
+  }, [hasMessages]);
   useLayoutEffect(() => {
     const el = scroller.current;
-    if (!el) return;
-    if (!hasMessages) {
-      el.scrollTop = 0;
-      return;
-    }
+    if (!el || !hasMessages) return;
     if (atBottom) el.scrollTop = el.scrollHeight;
   }, [lastSig, atBottom, hasMessages]);
 
@@ -83,10 +88,15 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
   // and make it taller. Keep following the newest content while the user is
   // at the bottom (they can still scroll up to read; that pauses following).
   const content = useRef<HTMLDivElement>(null);
+  // Mirrors `atBottom` synchronously, so streaming updates and resizes never
+  // act on a stale value (that lag used to yank the view back down while the
+  // user was scrolling up).
   const atBottomRef = useRef(atBottom);
-  useEffect(() => {
-    atBottomRef.current = atBottom;
-  }, [atBottom]);
+  const lastScrollTop = useRef(0);
+  const setFollow = useCallback((follow: boolean) => {
+    atBottomRef.current = follow;
+    setAtBottom(follow);
+  }, []);
   useEffect(() => {
     const el = scroller.current;
     const inner = content.current;
@@ -111,7 +121,7 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
     (text: string, attachments: Attachment[], options?: ComposeOptions) => {
       setStopError(null);
       setSkillHint(null);
-      setAtBottom(true);
+      setFollow(true);
       if (threadId && waitingMsg && textAnswerable?.kind === "clarification" && text && !attachments.length) {
         void answer(threadId, waitingMsg.id, textAnswerable.id, {
           kind: "answers",
@@ -131,7 +141,7 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
         options,
       );
     },
-    [threadId, router, waitingMsg, textAnswerable],
+    [threadId, router, waitingMsg, textAnswerable, setFollow],
   );
 
   const onStop = useCallback(async () => {
@@ -205,12 +215,20 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
     if (idea.needsMedia) composer.current?.openFilePicker();
   };
 
+  // Landing-page CTAs bring the visitor back to the prompt box.
+  const startCreating = () => {
+    scroller.current?.scrollTo({ top: 0, behavior: "smooth" });
+    focusComposer();
+  };
+
   return (
     <div className="flex h-full min-h-0 flex-col">
       <header
         className={clsx(
           "z-10 flex h-14 shrink-0 items-center gap-2 px-3 md:px-5",
-          empty ? "absolute inset-x-0 top-0" : "border-b border-border",
+          empty
+            ? "absolute inset-x-0 top-0 border-b border-rule bg-ink/85 backdrop-blur-md"
+            : "border-b border-border",
         )}
       >
         <button
@@ -222,6 +240,23 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
         </button>
         <h1 className="min-w-0 flex-1 truncate text-sm font-medium">
           {threadId ? thread.title ?? "" : ""}
+          {empty && (
+            <nav aria-label="Page sections" className="hidden items-center gap-1 font-normal lg:flex">
+              {LANDING_NAV.map((l) => (
+                <a
+                  key={l.href}
+                  href={l.href}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.querySelector(l.href)?.scrollIntoView({ behavior: "smooth" });
+                  }}
+                  className="px-2.5 py-1.5 text-[13px] text-stone hover:text-ivory"
+                >
+                  {l.label}
+                </a>
+              ))}
+            </nav>
+          )}
         </h1>
         <CreditsBadge threadId={threadId} />
         <button
@@ -234,7 +269,10 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
         {auth.loaded && !auth.user && (
           <Link
             href={`/login?next=${encodeURIComponent(threadId ? `/c/${threadId}` : "/")}`}
-            className="bg-aurora flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-accent-fg"
+            className={clsx(
+              "flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium",
+              empty ? "bg-ivory text-ink hover:bg-white" : "bg-aurora rounded-lg text-accent-fg",
+            )}
           >
             <LogIn className="size-4" />
             Sign in
@@ -244,48 +282,67 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
 
       <div
         ref={scroller}
+        onWheel={(e) => {
+          // Scrolling up is an explicit "stop following", even a few pixels
+          // from the bottom (trackpads move in tiny steps).
+          if (e.deltaY < 0 && atBottomRef.current) setFollow(false);
+        }}
         onScroll={(e) => {
           const el = e.currentTarget;
-          setAtBottom(el.scrollHeight - el.scrollTop - el.clientHeight < 80);
+          const dist = el.scrollHeight - el.scrollTop - el.clientHeight;
+          const goingUp = el.scrollTop < lastScrollTop.current - 1;
+          lastScrollTop.current = el.scrollTop;
+          // Resume following only when the user heads back down to the end.
+          setFollow(dist <= 2 || (!goingUp && dist < 80 && (atBottomRef.current || dist < 24)));
         }}
         className="relative min-h-0 flex-1 overflow-y-auto"
       >
         {empty ? (
-          <div className="relative min-h-full">
-            {/* Ambient backdrop: dot grid + aurora glow behind the hero. */}
-            <div aria-hidden className="canvas-grid pointer-events-none absolute inset-x-0 top-0 h-[560px]" />
-            <div aria-hidden className="aurora pointer-events-none absolute inset-x-0 top-10 mx-auto h-[380px] max-w-4xl" />
-
-            <div className="relative mx-auto max-w-6xl px-4 pt-20 pb-16 sm:pt-28">
-              <div className="mx-auto max-w-3xl text-center">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-panel/60 px-3 py-1 text-xs text-muted backdrop-blur">
-                  <Sparkles className="size-3 text-accent" />
-                  Your AI creative director, powered by fal
-                </span>
-                <h2 className="mt-5 text-4xl leading-[1.1] font-semibold tracking-tight text-balance sm:text-5xl">
-                  Say it once. <span className="text-aurora">Get visuals that ship.</span>
-                </h2>
-                <p className="mx-auto mt-4 max-w-xl text-[15px] text-muted text-pretty">
-                  Describe a product shot, ad or short video, or drop in a photo to edit.
-                  The agent picks the models, asks when it needs to, and delivers.
-                </p>
-              </div>
-
-              <div className="mx-auto mt-9 max-w-3xl">
-                <PromptComposer
-                  ref={composer}
-                  variant="hero"
-                  onSubmit={onSubmit}
-                  busy={busy}
-                  canStop={false}
-                  autoFocus
-                  placeholder="A product video for my candle brand, cosy autumn mood…"
-                />
-                {skillHint && <p className="mt-3 text-center text-xs text-accent">{skillHint}</p>}
-                <QuickStarts onPick={pickIdea} />
+          <div className="relative min-h-full bg-ink text-ivory">
+            <div className="mx-auto max-w-6xl px-5 pt-24 pb-16 sm:px-8 sm:pt-32">
+              <div className="grid gap-12 lg:grid-cols-12">
+                <div className="min-w-0 lg:col-span-7">
+                  <p className="flex items-center gap-3 text-[11px] tracking-[0.2em] text-stone uppercase">
+                    <span aria-hidden className="h-px w-8 bg-clay" />
+                    {hero.kicker}
+                  </p>
+                  <h2 className="mt-6 font-display text-[3.1rem] leading-[0.98] font-normal tracking-[-0.015em] text-balance sm:text-[4.6rem]">
+                    {hero.title} <em className="text-ivory/85 italic">{hero.titleItalic}</em>
+                  </h2>
+                  <p className="mt-6 max-w-lg text-[16px] leading-relaxed text-stone text-pretty">{hero.body}</p>
+                  <div className="mt-10">
+                    <PromptComposer
+                      ref={composer}
+                      variant="hero"
+                      onSubmit={onSubmit}
+                      busy={busy}
+                      canStop={false}
+                      autoFocus
+                      placeholder={hero.placeholder}
+                    />
+                    {skillHint && <p className="mt-3 text-xs text-clay">{skillHint}</p>}
+                    <QuickStarts onPick={pickIdea} />
+                  </div>
+                </div>
+                <figure className="lg:col-span-4 lg:col-start-9">
+                  <Photo
+                    {...photos.hero}
+                    alt="Model in a black blazer and wide ivory trousers against a sunlit wall"
+                    priority
+                    imgClassName="hero-drift"
+                    className="aspect-[4/5]"
+                  />
+                  <figcaption className="mt-3 flex justify-between text-xs text-stone">
+                    <span>
+                      <span className="font-display italic">Fig. 0</span> · The autumn edit
+                    </span>
+                    <span className="tracking-[0.15em] uppercase">SS / AW</span>
+                  </figcaption>
+                </figure>
               </div>
 
               <IdeaGallery onPick={pickIdea} />
+              <Landing onStart={startCreating} />
             </div>
           </div>
         ) : (
