@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { CtaButton, Headline, SectionMark } from "./primitives";
-import { PLACEHOLDERS, pricing } from "./content";
+import { pricing } from "./content";
 
 type Billing = "monthly" | "yearly";
 
@@ -18,7 +18,7 @@ export function Pricing({ onStart }: { onStart: () => void }) {
   const off = pricing.yearlyDiscount;
   return (
     <section id="pricing" className="scroll-mt-20">
-      <SectionMark n="11" label="Pricing" placeholder={PLACEHOLDERS.pricing} />
+      <SectionMark n="04" label="Pricing" />
       <div className="flex flex-wrap items-end justify-between gap-8">
         <Headline italic="pay for the images.">No day rates,</Headline>
         <div role="group" aria-label="Billing period" className="flex items-center gap-1 text-[13px]">
@@ -69,7 +69,7 @@ export function Pricing({ onStart }: { onStart: () => void }) {
                   <span className="ml-2 font-sans text-sm text-stone">/ month</span>
                 </p>
                 <p className="mt-2 text-xs text-stone">
-                  {saving > 0 ? `Billed yearly. You save $${saving}.` : "Billed monthly."} {plan.credits}.
+                  {saving > 0 ? `Billed yearly. You save $${saving}.` : "Billed monthly."}
                 </p>
               </div>
               <ul className="space-y-2.5 border-t border-rule pt-6 text-[15px] text-ivory/85">

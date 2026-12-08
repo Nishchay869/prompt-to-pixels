@@ -96,4 +96,7 @@ export const TEMPLATES: Template[] = [
   { id: "geometric-pop", category: "art", title: "Geometric pop art", bestWith: "A face photo", prompt: "Turn this face into geometric pop art: low-poly faceted shapes made of bold flat colours (red, orange, green, teal), sharp angles following the face, on a bright yellow background. Keep the person's features recognisable." },
 ];
 
+/** Hand-picked mix for the landing-page preview (one look per style). */
+export const PREVIEW_IDS = ["soft-glow", "top-down", "90s-film", "3d-cartoon", "motion-studio", "storyboard", "diwali", "swiss-alps"];
+
 export const templateImage = (t: Template) => `/templates/${t.category}/${t.id}.jpg`;

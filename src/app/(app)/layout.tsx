@@ -8,9 +8,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <div className="flex h-dvh overflow-hidden">
-        <Suspense
-          fallback={<aside className="hidden w-64 shrink-0 border-r border-border bg-panel md:block" />}
-        >
+        <Suspense fallback={null}>
           <ThreadSidebar />
         </Suspense>
         <main className="relative flex min-w-0 flex-1 flex-col">{children}</main>

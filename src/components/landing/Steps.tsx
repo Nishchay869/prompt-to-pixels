@@ -56,7 +56,7 @@ export function Steps() {
                         )}
                       >
                         <span className="overflow-hidden">
-                          <span className="block max-w-md pt-2 text-[15px] leading-relaxed text-stone">{s.body}</span>
+                          <span className="block max-w-md pt-2 text-[17px] leading-relaxed text-stone">{s.body}</span>
                         </span>
                       </span>
                     </span>

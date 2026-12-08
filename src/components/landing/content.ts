@@ -4,16 +4,7 @@
  * PHOTOS: drop files into /public/landing/ with the names below. Until a file
  * exists, its slot renders as a neutral frame labelled with the file name.
  *
- * PLACEHOLDERS: stats, customer logos and prices are not real
- * yet. Those sections show a dashed "Placeholder" tag until you replace the
- * values and flip the matching flag to `false`.
  */
-
-export const PLACEHOLDERS = {
-  stats: true,
-  logos: true,
-  pricing: true,
-};
 
 /** Every photo the page uses, with the shot it should be. */
 export const photos = {
@@ -51,70 +42,10 @@ export const steps = [
   { title: "Adjust and export", body: "Ask for changes in plain words (“shorter sleeve”, “warmer light”) and export at the sizes your channels need." },
 ];
 /** Step 4 shows a contact sheet of four frames; step 5 the final image. */
-export const stepPhotos = [photos.step1, photos.step2, photos.step3, "contact-sheet", photos.after] as const;
+export const stepPhotos = [photos.inputModel, photos.inputGarment, photos.inputScene, "contact-sheet", photos.after] as const;
 export const contactSheet = [photos.hats, photos.eyewear, photos.bags, photos.output];
 
-// PLACEHOLDER: replace with your real numbers.
-export const stats = [
-  { value: "[00k]", label: "images made" },
-  { value: "[000]", label: "labels using it" },
-  { value: "[00]%", label: "approved first time" },
-  { value: "[0] min", label: "average per image" },
-];
-
-export const flow = {
-  inputs: [
-    { photo: photos.inputModel, label: "A model" },
-    { photo: photos.inputGarment, label: "Your garment" },
-    { photo: photos.inputScene, label: "A setting" },
-  ],
-  output: { photo: photos.output, label: "The finished frame" },
-};
-
-export const features = [
-  { title: "Fabric that behaves like fabric", body: "Linen creases, silk falls, wool has weight. The garment follows the body instead of sitting on top of it." },
-  { title: "The same face, all season", body: "Keep one model across a whole collection so your product pages look like they came from one shoot." },
-  { title: "Front, back, side, detail", body: "Every angle a buyer wants to see, from the one garment photo." },
-  { title: "Light that suits the cloth", body: "Soft studio light, hard midday sun or window light. Chosen per shot, not filtered on afterwards." },
-  { title: "No cut-out edges", body: "Hair, fringe and sheer fabric keep their edges. Shadows land where the scene says they should." },
-  { title: "Files you can print", body: "Upscaled, high-resolution PNG or JPG, sized for product pages, social and print." },
-];
-
-export const included = [
-  "Edits in plain language",
-  "Model, pose and location library",
-  "Consistent model identity",
-  "Upscaling for print",
-  "Multi-product styling",
-  "Background replace and extend",
-  "History of every shoot",
-];
-
-export const thenVsNow = [
-  { label: "Time", then: "Two to three weeks from booking to final files", now: "The same afternoon" },
-  { label: "Cost", then: "Model, photographer, studio, stylist, retoucher", now: "Credits per image" },
-  { label: "Setup", then: "Casting, call sheets, samples shipped", now: "One photo of the garment" },
-  { label: "Range", then: "Whatever you could fit into the shoot day", now: "As many looks and locations as you need" },
-  { label: "Changes", then: "A reshoot", now: "A sentence" },
-];
-
-export const audiences = ["fashion labels", "online stores", "manufacturers", "agencies", "designers"];
-
-export const categories = [
-  { photo: photos.eyewear, title: "Eyewear" },
-  { photo: photos.bags, title: "Bags" },
-  { photo: photos.footwear, title: "Footwear" },
-  { photo: photos.hats, title: "Hats" },
-];
-
-export const impact = [
-  { title: "Approve looks the same day", body: "Merchandising sees the piece on a body before the meeting ends." },
-  { title: "Shoot before samples exist", body: "Use a tech pack render or a prototype photo to start selling early." },
-  { title: "Spend less per collection", body: "No studio days, travel or reshoots for small changes." },
-  { title: "Keep the brand consistent", body: "Saved models, poses and locations mean every drop looks like yours." },
-];
-
-// PLACEHOLDER: replace with your real plans and prices (monthly, USD).
+// Sample plans: confirm the real prices (monthly, USD) before launch.
 export const pricing = {
   yearlyDiscount: 0.2,
   plans: [
@@ -122,7 +53,6 @@ export const pricing = {
       name: "Starter",
       description: "For a first collection or a small shop.",
       price: 19,
-      credits: "[000] credits a month",
       features: ["Image generation", "Model library", "Poses and locations", "Plain-language edits", "Upscaling"],
     },
     {
@@ -130,14 +60,12 @@ export const pricing = {
       description: "For brands that shoot every drop.",
       price: 49,
       featured: true,
-      credits: "[000] credits a month",
       features: ["Everything in Starter", "Your own custom models", "Same model across shoots", "Background replace and extend", "Full shoot history"],
     },
     {
       name: "Studio",
       description: "For agencies and high volume.",
       price: 99,
-      credits: "[0,000] credits a month",
       features: ["Everything in Label", "Highest credit allowance", "Priority queue", "Video (coming soon)", "Team seats"],
     },
   ],

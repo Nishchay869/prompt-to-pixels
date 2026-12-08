@@ -6,7 +6,7 @@ import { useStudio } from "@/components/StudioProvider";
 import Link from "next/link";
 import clsx from "clsx";
 import { Photo } from "@/components/landing/primitives";
-import { CATEGORIES, TEMPLATES, templateImage, type Template } from "./data";
+import { CATEGORIES, PREVIEW_IDS, TEMPLATES, templateImage, type Template } from "./data";
 import { TemplateDialog } from "./TemplateDialog";
 
 /**
@@ -41,7 +41,7 @@ export function TemplateGallery({ variant = "full" }: { variant?: "full" | "prev
   const shown =
     variant === "preview"
       ? (category === "all"
-          ? CATEGORIES.map((c) => TEMPLATES.find((t) => t.category === c.id)).filter((t): t is Template => Boolean(t))
+          ? PREVIEW_IDS.map((id) => TEMPLATES.find((t) => t.id === id)).filter((t): t is Template => Boolean(t))
           : list
         ).slice(0, 8)
       : list;

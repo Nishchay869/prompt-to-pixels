@@ -18,7 +18,7 @@ import {
 import { isSettled, type AgentAnswer, type Attachment, type Message } from "@/lib/types";
 import { MessageBubble } from "./MessageBubble";
 import { PromptComposer, type ComposerHandle } from "./PromptComposer";
-import { IdeaGallery, QuickStarts, type Idea } from "./IdeaGallery";
+import { QuickStarts, type Idea } from "./IdeaGallery";
 import { CreditsBadge } from "./CreditsBadge";
 import { Landing, LANDING_NAV } from "@/components/landing/Landing";
 import { hero, photos } from "@/components/landing/content";
@@ -242,6 +242,10 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
   };
 
   // Landing-page CTAs bring the visitor back to the prompt box.
+  // Members get the app home (sidebar, credits, ideas). Visitors, and anyone
+  // whose session hasn't loaded yet, get the clean marketing site.
+  const member = auth.loaded && (Boolean(auth.user) || !auth.enabled);
+
   const startCreating = () => {
     scroller.current?.scrollTo({ top: 0, behavior: "smooth" });
     focusComposer();
@@ -249,6 +253,62 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
+      {empty ? (
+        <header className="absolute inset-x-0 top-0 z-10 flex h-16 items-center gap-4 border-b border-rule bg-ink/85 px-5 backdrop-blur-md sm:gap-6 sm:px-8">
+          {member && (
+            <button
+              onClick={() => setSidebarOpen(true)}
+              className="-ml-1.5 p-1.5 text-stone hover:text-ivory md:hidden"
+              aria-label="Open menu"
+            >
+              <Menu className="size-5" />
+            </button>
+          )}
+          <Link href="/" className="font-display text-xl whitespace-nowrap text-ivory">
+            Prompt to <em className="italic">Pixel</em>
+          </Link>
+          <nav aria-label="Page sections" className="mx-auto hidden items-center gap-1 lg:flex">
+            {LANDING_NAV.map((l) => (
+              <a
+                key={l.href}
+                href={l.href}
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.querySelector(l.href)?.scrollIntoView({ behavior: "smooth" });
+                }}
+                className="px-3 py-1.5 text-[13px] text-stone transition-colors hover:text-ivory"
+              >
+                {l.label}
+              </a>
+            ))}
+          </nav>
+          <div className="ml-auto flex items-center gap-2 lg:ml-0">
+            {member ? (
+              <>
+                <CreditsBadge threadId={threadId} />
+                <button
+                  onClick={() => setDrawerOpen(true)}
+                  className="flex items-center gap-1.5 px-3 py-2 text-[13px] whitespace-nowrap text-stone transition-colors hover:text-ivory"
+                >
+                  <Images className="size-4" />
+                  <span className="hidden sm:inline">My creations</span>
+                </button>
+              </>
+            ) : (
+              <Link href="/login?next=%2F" className="hidden px-3 py-2 text-[13px] whitespace-nowrap text-stone transition-colors hover:text-ivory sm:block">
+                Log in
+              </Link>
+            )}
+            <button
+              type="button"
+              onClick={startCreating}
+              className="bg-crimson px-3 py-2 text-[12px] tracking-[0.06em] whitespace-nowrap text-ivory uppercase transition-colors hover:bg-crimson-hover sm:px-4 sm:text-[13px]"
+            >
+              Start creating
+            </button>
+          </div>
+        </header>
+      ) : (
       <header
         className={clsx(
           "z-10 flex h-14 shrink-0 items-center gap-2 px-3 md:px-5",
@@ -279,23 +339,6 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
         )}
         <h1 className="min-w-0 flex-1 truncate text-sm font-medium">
           {threadId ? thread.title ?? "" : ""}
-          {empty && (
-            <nav aria-label="Page sections" className="hidden items-center gap-1 font-normal lg:flex">
-              {LANDING_NAV.map((l) => (
-                <a
-                  key={l.href}
-                  href={l.href}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    document.querySelector(l.href)?.scrollIntoView({ behavior: "smooth" });
-                  }}
-                  className="px-2.5 py-1.5 text-[13px] text-stone hover:text-ivory"
-                >
-                  {l.label}
-                </a>
-              ))}
-            </nav>
-          )}
         </h1>
         <CreditsBadge threadId={threadId} />
         <button
@@ -318,6 +361,7 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
           </Link>
         )}
       </header>
+      )}
 
       <div
         ref={scroller}
@@ -348,7 +392,15 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
                   <h2 className="mt-6 font-display text-[3.1rem] leading-[0.98] font-normal tracking-[-0.015em] text-balance sm:text-[4.6rem]">
                     {hero.title} <em className="gold-shine italic">{hero.titleItalic}</em>
                   </h2>
-                  <p className="mt-6 max-w-lg text-[16px] leading-relaxed text-stone text-pretty">{hero.body}</p>
+                  <p className="mt-7 max-w-lg text-[18px] leading-relaxed text-stone text-pretty">{hero.body}</p>
+                  {!member && (
+                    <p className="mt-4 text-sm text-stone sm:hidden">
+                      Have an account?{" "}
+                      <Link href="/login?next=%2F" className="text-ivory underline underline-offset-4">
+                        Log in
+                      </Link>
+                    </p>
+                  )}
                   <div className="mt-10">
                     <PromptComposer
                       ref={composer}
@@ -360,28 +412,26 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
                       placeholder={hero.placeholder}
                     />
                     {skillHint && <p className="mt-3 text-xs text-gold">{skillHint}</p>}
-                    <QuickStarts onPick={pickIdea} />
+                    {member && <QuickStarts onPick={pickIdea} />}
                   </div>
                 </div>
                 <figure className="lg:col-span-4 lg:col-start-9">
                   {/* A print floating in 3D: tilts toward the pointer, frame parallaxes behind. */}
                   <TiltPhoto
-                    {...photos.hero}
-                    alt="Model in a black blazer and wide ivory trousers against a sunlit wall"
+                    {...photos.hats}
                     priority
                     imgClassName="hero-drift"
                     className="mr-6"
                   />
                   <figcaption className="mt-9 flex justify-between text-xs text-stone">
                     <span>
-                      <span className="font-display italic">Fig. 0</span> · The autumn edit
+                      <span className="font-display italic">Fig. 0</span> · The knitwear edit
                     </span>
                     <span className="tracking-[0.15em] uppercase">SS / AW</span>
                   </figcaption>
                 </figure>
               </div>
 
-              <IdeaGallery onPick={pickIdea} />
               <Landing onStart={startCreating} />
             </div>
           </div>

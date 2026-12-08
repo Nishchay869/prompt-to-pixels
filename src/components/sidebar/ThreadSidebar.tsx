@@ -104,6 +104,10 @@ export function ThreadSidebar() {
   // Collapsed is a desktop-only state; the mobile drawer is always full.
   const rail = collapsed && !sidebarOpen;
 
+  // The app sidebar is for members. Visitors get a clean, full-width site.
+  const member = auth.loaded && (Boolean(auth.user) || !auth.enabled);
+  if (!member) return null;
+
   return (
     <>
       {sidebarOpen && (
