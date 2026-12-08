@@ -4,14 +4,13 @@
  * PHOTOS: drop files into /public/landing/ with the names below. Until a file
  * exists, its slot renders as a neutral frame labelled with the file name.
  *
- * PLACEHOLDERS: stats, testimonials, customer logos and prices are not real
+ * PLACEHOLDERS: stats, customer logos and prices are not real
  * yet. Those sections show a dashed "Placeholder" tag until you replace the
  * values and flip the matching flag to `false`.
  */
 
 export const PLACEHOLDERS = {
   stats: true,
-  testimonials: true,
   logos: true,
   pricing: true,
 };
@@ -113,13 +112,6 @@ export const impact = [
   { title: "Shoot before samples exist", body: "Use a tech pack render or a prototype photo to start selling early." },
   { title: "Spend less per collection", body: "No studio days, travel or reshoots for small changes." },
   { title: "Keep the brand consistent", body: "Saved models, poses and locations mean every drop looks like yours." },
-];
-
-// PLACEHOLDER: replace with real, attributable customer quotes.
-export const testimonials = [
-  { quote: "[A real customer quote. Ideally one specific result in their own words.]", name: "[Name]", role: "[Role, Company]" },
-  { quote: "[Second customer quote.]", name: "[Name]", role: "[Role, Company]" },
-  { quote: "[Third customer quote.]", name: "[Name]", role: "[Role, Company]" },
 ];
 
 // PLACEHOLDER: replace with your real plans and prices (monthly, USD).

@@ -290,6 +290,16 @@ input:-webkit-autofill:focus {
   65%, 100% { background-position: 0% 0; }
 }
 
+/* Hero photo idle sway: keeps the 3D depth visible when not hovered. */
+@keyframes tilt-idle {
+  0%, 100% { transform: rotateX(0deg) rotateY(0deg); }
+  25% { transform: rotateX(2.5deg) rotateY(-6deg); }
+  75% { transform: rotateX(-2deg) rotateY(5deg); }
+}
+.tilt-idle {
+  animation: tilt-idle 10s ease-in-out infinite;
+}
+
 /* Slow, barely-there zoom on the hero photograph. */
 @keyframes hero-drift {
   from { scale: 1.08; }
@@ -315,5 +325,5 @@ input:-webkit-autofill:focus {
 }
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transition: none; }
-  .step-progress, .faq[open] .faq-body, .hero-drift, .enhance-scan, .animate-drift, .animate-timeline, .gold-shine { animation: none; }
+  .step-progress, .faq[open] .faq-body, .hero-drift, .enhance-scan, .animate-drift, .animate-timeline, .gold-shine, .tilt-idle { animation: none; }
 }

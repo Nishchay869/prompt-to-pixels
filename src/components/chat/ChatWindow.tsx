@@ -22,7 +22,7 @@ import { IdeaGallery, QuickStarts, type Idea } from "./IdeaGallery";
 import { CreditsBadge } from "./CreditsBadge";
 import { Landing, LANDING_NAV } from "@/components/landing/Landing";
 import { hero, photos } from "@/components/landing/content";
-import { Photo } from "@/components/landing/primitives";
+import { TiltPhoto } from "@/components/landing/TiltPhoto";
 import { sanitizeOptions, type ComposeOptions } from "@/lib/presets";
 import clsx from "clsx";
 
@@ -364,18 +364,15 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
                   </div>
                 </div>
                 <figure className="lg:col-span-4 lg:col-start-9">
-                  <div className="relative mr-3">
-                    {/* Gold hairline frame offset behind the photo, like a gallery mount. */}
-                    <span aria-hidden className="pointer-events-none absolute inset-0 translate-x-3 translate-y-3 border border-gold/45" />
-                    <Photo
-                      {...photos.hero}
-                      alt="Model in a black blazer and wide ivory trousers against a sunlit wall"
-                      priority
-                      imgClassName="hero-drift"
-                      className="aspect-[4/5]"
-                    />
-                  </div>
-                  <figcaption className="mt-6 flex justify-between text-xs text-stone">
+                  {/* A print floating in 3D: tilts toward the pointer, frame parallaxes behind. */}
+                  <TiltPhoto
+                    {...photos.hero}
+                    alt="Model in a black blazer and wide ivory trousers against a sunlit wall"
+                    priority
+                    imgClassName="hero-drift"
+                    className="mr-6"
+                  />
+                  <figcaption className="mt-9 flex justify-between text-xs text-stone">
                     <span>
                       <span className="font-display italic">Fig. 0</span> · The autumn edit
                     </span>

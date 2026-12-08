@@ -20,7 +20,6 @@ import {
   included,
   photos,
   stats,
-  testimonials,
   thenVsNow,
 } from "./content";
 
@@ -42,7 +41,6 @@ export function Landing({ onStart }: { onStart: () => void }) {
       <EnhanceTeaser />
       <AnimateTeaser />
       <Object3dTeaser />
-      <Quotes />
       <Pricing onStart={onStart} />
       <Faq />
       <Closing onStart={onStart} />
@@ -530,34 +528,6 @@ function LoopClip({ src, start, end, label }: { src: string; start: number; end:
       }}
       className="block aspect-video w-full object-cover"
     />
-  );
-}
-
-/** One large pull quote, two smaller ones. */
-function Quotes() {
-  const [lead, ...rest] = testimonials;
-  return (
-    <section id="customer-stories" aria-label="What customers say" className="scroll-mt-20">
-      {PLACEHOLDERS.testimonials && <PlaceholderChip className="mb-6" />}
-      <Reveal as="figure" className="max-w-4xl">
-        <blockquote className="font-display text-3xl leading-tight text-ivory italic sm:text-[2.75rem]">
-          “{lead.quote}”
-        </blockquote>
-        <figcaption className="mt-6 text-sm text-stone">
-          <span className="text-ivory">{lead.name}</span>, {lead.role}
-        </figcaption>
-      </Reveal>
-      <div className="mt-16 grid gap-10 border-t border-rule pt-10 sm:grid-cols-2">
-        {rest.map((t, i) => (
-          <figure key={i}>
-            <blockquote className="font-display text-xl leading-snug text-ivory/90 italic">“{t.quote}”</blockquote>
-            <figcaption className="mt-4 text-sm text-stone">
-              <span className="text-ivory">{t.name}</span>, {t.role}
-            </figcaption>
-          </figure>
-        ))}
-      </div>
-    </section>
   );
 }
 
