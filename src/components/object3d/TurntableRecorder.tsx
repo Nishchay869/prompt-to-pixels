@@ -17,10 +17,10 @@ const SHAPES = [
   { id: "wide", label: "Wide", hint: "YouTube, websites", w: 1920, h: 1080 },
 ] as const;
 const BACKGROUNDS = [
-  { id: "ink", label: "Dark", color: "#0d0c0b", text: "#efe9df" },
-  { id: "ivory", label: "Light", color: "#efe9df", text: "#0d0c0b" },
-  { id: "clay", label: "Clay", color: "#c4673f", text: "#efe9df" },
-  { id: "sky", label: "Sky", color: "#9fb8c8", text: "#0d0c0b" },
+  { id: "ink", label: "Charcoal", color: "#171717", text: "#efe9df" },
+  { id: "forest", label: "Forest", color: "#06110c", text: "#efe9df" },
+  { id: "ivory", label: "Ivory", color: "#efe9df", text: "#171717" },
+  { id: "crimson", label: "Crimson", color: "#a31c1b", text: "#efe9df" },
 ] as const;
 const LENGTHS = [6, 10] as const;
 const MIME_CHOICES = ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm"];
@@ -291,7 +291,7 @@ export function TurntableRecorder({ glbUrl, title: defaultTitle }: { glbUrl: str
               <a
                 href={clip.url}
                 download={`${(title || "3d-object").replace(/[^\w-]+/g, "-").toLowerCase()}.${clip.ext}`}
-                className="flex items-center gap-2 bg-ivory px-5 py-3 text-[13px] tracking-[0.08em] text-ink uppercase hover:bg-white"
+                className="flex items-center gap-2 bg-crimson px-5 py-3 text-[13px] tracking-[0.08em] text-ivory uppercase hover:bg-crimson-hover"
               >
                 <Download className="size-4" /> Download video
               </a>
@@ -304,7 +304,7 @@ export function TurntableRecorder({ glbUrl, title: defaultTitle }: { glbUrl: str
               type="button"
               disabled={!modelLoaded || recording !== null}
               onClick={record}
-              className="flex items-center gap-2 bg-ivory px-6 py-3.5 text-[13px] tracking-[0.08em] text-ink uppercase hover:bg-white disabled:opacity-50"
+              className="flex items-center gap-2 bg-crimson px-6 py-3.5 text-[13px] tracking-[0.08em] text-ivory uppercase hover:bg-crimson-hover disabled:opacity-50"
             >
               <Video className="size-4" />
               {recording !== null ? `Recording… ${Math.round(recording * 100)}%` : "Make the video"}

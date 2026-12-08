@@ -4,17 +4,17 @@
    Dark-first so generated media reads like it does in an editing suite. */
 :root {
   color-scheme: dark;
-  /* Warm ink neutrals and a champagne→bronze accent, matching the editorial
-     landing page. */
-  --bg: #0d0c0b;
-  --panel: #141210;
-  --panel-2: #1c1916;
-  --border: #2b2723;
+  /* Charcoal + forest green + one crimson accent (used sparingly), with
+     ivory text. */
+  --bg: #171717;
+  --panel: #06110c;
+  --panel-2: #0d1d15;
+  --border: #22302a;
   --fg: #efe9df;
-  --muted: #8e877d;
-  --accent: #d9c7ab;
-  --accent-2: #b98a5e;
-  --accent-fg: #0d0c0b;
+  --muted: #8f8a83;
+  --accent: #d0403c;
+  --accent-2: #a31c1b;
+  --accent-fg: #efe9df;
   --danger: #ff6b7a;
   --ok: #3ddc97;
 }
@@ -34,13 +34,18 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-display: var(--font-bodoni), "Bodoni 72", Didot, Georgia, serif;
-  /* Editorial landing palette: warm ink, ivory, stone, one clay accent. */
-  --color-ink: #0d0c0b;
-  --color-ink-2: #161412;
+  /* Editorial palette: charcoal, forest green, ivory, stone, crimson accent. */
+  --color-ink: #171717;
+  --color-ink-2: #06110c;
+  --color-forest: #06110c;
   --color-ivory: #efe9df;
   --color-stone: #8e877d;
   --color-rule: rgb(239 233 223 / 0.14);
-  --color-clay: #c4673f;
+  /* Crimson: fills (buttons, spiral). crimson-light: small accent text,
+     which needs more contrast on charcoal. */
+  --color-crimson: #a31c1b;
+  --color-crimson-hover: #b8231f;
+  --color-crimson-light: #d0403c;
 }
 
 html,
@@ -173,8 +178,8 @@ body {
 /* Soft aurora glow behind the hero. */
 .aurora {
   background:
-    radial-gradient(40% 60% at 30% 40%, rgb(217 199 171 / 0.28), transparent 70%),
-    radial-gradient(35% 55% at 70% 35%, rgb(185 138 94 / 0.18), transparent 70%);
+    radial-gradient(40% 60% at 30% 40%, rgb(163 28 27 / 0.28), transparent 70%),
+    radial-gradient(35% 55% at 70% 35%, rgb(6 17 12 / 0.18), transparent 70%);
   filter: blur(40px);
 }
 
@@ -193,16 +198,16 @@ body {
 .ring-aurora {
   background: linear-gradient(
     120deg,
-    rgb(217 199 171 / 0.45),
+    rgb(163 28 27 / 0.45),
     rgb(255 255 255 / 0.06) 40%,
-    rgb(185 138 94 / 0.4)
+    rgb(6 17 12 / 0.4)
   );
   transition: box-shadow 0.25s ease;
 }
 .ring-aurora:focus-within {
   box-shadow:
-    0 0 0 1px rgb(217 199 171 / 0.35),
-    0 20px 80px -20px rgb(217 199 171 / 0.45);
+    0 0 0 1px rgb(163 28 27 / 0.35),
+    0 20px 80px -20px rgb(163 28 27 / 0.45);
 }
 
 .no-scrollbar {

@@ -156,7 +156,7 @@ function Craft() {
           <div className="mt-12 grid gap-x-10 gap-y-9 sm:grid-cols-2">
             {features.map((f, i) => (
               <div key={f.title}>
-                <p className="font-display text-sm text-clay italic">{String(i + 1).padStart(2, "0")}</p>
+                <p className="font-display text-sm text-crimson-light italic">{String(i + 1).padStart(2, "0")}</p>
                 <h3 className="mt-1 text-[17px] text-ivory">{f.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-stone">{f.body}</p>
               </div>
@@ -300,7 +300,7 @@ function EnhanceTeaser() {
             {["Reads the photo and spots problems", "Asks, with suggestions you can tap", "Retouches only what you chose", "Upscales 2× or 4× for print"].map(
               (t, i) => (
                 <li key={t} className="flex gap-4 border-t border-rule py-3.5">
-                  <span className="font-display text-clay italic">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="font-display text-crimson-light italic">{String(i + 1).padStart(2, "0")}</span>
                   {t}
                 </li>
               ),
@@ -308,7 +308,7 @@ function EnhanceTeaser() {
           </ul>
           <Link
             href="/enhance"
-            className="group mt-10 inline-flex items-center gap-3 bg-ivory px-6 py-3.5 text-[13px] tracking-[0.08em] text-ink uppercase hover:bg-white"
+            className="group mt-10 inline-flex items-center gap-3 bg-crimson px-6 py-3.5 text-[13px] tracking-[0.08em] text-ivory uppercase hover:bg-crimson-hover"
           >
             Enhance a photo
             <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
@@ -342,7 +342,7 @@ function EnhanceTeaser() {
                         )}
                       >
                         {o}
-                        {oi === 0 && <span className={picked[qi] === oi ? "text-ink/60" : "text-clay"}> · suggested</span>}
+                        {oi === 0 && <span className={picked[qi] === oi ? "text-ink/60" : "text-crimson-light"}> · suggested</span>}
                       </button>
                     ))}
                   </div>
@@ -394,7 +394,7 @@ function AnimateTeaser() {
               ["Get your video", "5 or 10 seconds, ready in about two minutes."],
             ].map(([t, d], i) => (
               <li key={t} className="flex gap-4 border-t border-rule py-4">
-                <span className="font-display text-clay italic">{String(i + 1).padStart(2, "0")}</span>
+                <span className="font-display text-crimson-light italic">{String(i + 1).padStart(2, "0")}</span>
                 <span>
                   <span className="block">{t}</span>
                   <span className="block text-sm text-stone">{d}</span>
@@ -423,7 +423,7 @@ function AnimateTeaser() {
           </div>
           <Link
             href="/animate"
-            className="group mt-10 inline-flex items-center gap-3 bg-ivory px-6 py-3.5 text-[13px] tracking-[0.08em] text-ink uppercase hover:bg-white"
+            className="group mt-10 inline-flex items-center gap-3 bg-crimson px-6 py-3.5 text-[13px] tracking-[0.08em] text-ivory uppercase hover:bg-crimson-hover"
           >
             Turn a photo into a video
             <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
@@ -455,7 +455,7 @@ function Object3dTeaser() {
           <ol className="mt-8 border-b border-rule text-[15px]">
             {flow.map(([t, d], i) => (
               <li key={t} className="flex gap-4 border-t border-rule py-4">
-                <span className="font-display text-clay italic">{String(i + 1).padStart(2, "0")}</span>
+                <span className="font-display text-crimson-light italic">{String(i + 1).padStart(2, "0")}</span>
                 <span>
                   <span className="block">{t}</span>
                   <span className="block text-sm text-stone">{d}</span>
@@ -465,7 +465,7 @@ function Object3dTeaser() {
           </ol>
           <Link
             href="/3d"
-            className="group mt-10 inline-flex items-center gap-3 bg-ivory px-6 py-3.5 text-[13px] tracking-[0.08em] text-ink uppercase hover:bg-white"
+            className="group mt-10 inline-flex items-center gap-3 bg-crimson px-6 py-3.5 text-[13px] tracking-[0.08em] text-ivory uppercase hover:bg-crimson-hover"
           >
             Make a 3D object video
             <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>

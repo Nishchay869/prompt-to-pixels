@@ -288,7 +288,7 @@ export function ThreadSidebar() {
                   title={`Run “${k.name}”${k.needs_media ? " (asks for your media)" : ""}`}
                   className="group flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-left text-sm text-muted hover:bg-panel-2/70 hover:text-fg"
                 >
-                  <Zap className="size-3.5 shrink-0 text-accent/80" />
+                  <Zap className="size-3.5 shrink-0 text-muted" />
                   <span className="truncate">{k.name}</span>
                   <span className="ml-auto text-[10px] opacity-0 group-hover:opacity-100">Run</span>
                 </button>
@@ -432,12 +432,12 @@ function IconButton({
   );
 }
 
-/** Prompt to Pixel mark: a serif "P" with one clay pixel. */
+/** Prompt to Pixel mark: a serif "P" with one crimson pixel. */
 function Logo() {
   return (
     <span aria-hidden className="relative grid size-8 place-items-center bg-fg font-display text-xl leading-none text-bg">
       P
-      <span className="absolute right-1 bottom-1 size-1.5 bg-clay" />
+      <span className="absolute right-1 bottom-1 size-1.5 bg-crimson" />
     </span>
   );
 }
@@ -447,8 +447,8 @@ function EmptyHistory() {
     <div className="mt-10 flex flex-col items-center px-4 text-center">
       <div className="relative mb-4 h-16 w-20">
         <div className="absolute top-1 left-1 h-12 w-14 -rotate-6 rounded-lg border border-border bg-panel-2" />
-        <div className="absolute top-2 left-5 grid h-12 w-14 rotate-6 place-items-center rounded-lg border border-accent/30 bg-gradient-to-br from-accent/25 to-accent-2/15">
-          <Images className="size-5 text-accent" />
+        <div className="absolute top-2 left-5 grid h-12 w-14 rotate-6 place-items-center rounded-lg border border-border bg-panel-2">
+          <Images className="size-5 text-muted" />
         </div>
       </div>
       <p className="text-sm text-fg/80">No chats yet</p>

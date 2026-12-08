@@ -23,7 +23,7 @@ function HeroPanel() {
       className="relative m-3 flex h-[42dvh] min-h-[300px] flex-col overflow-hidden rounded-[28px] lg:sticky lg:top-3 lg:h-[calc(100dvh-1.5rem)]"
       style={{
         background:
-          "radial-gradient(80% 60% at 20% 10%, rgb(217 199 171 / .55), transparent 60%), radial-gradient(70% 60% at 90% 80%, rgb(185 138 94 / .40), transparent 60%), linear-gradient(160deg, #1d1915, #0d0c0b)",
+          "radial-gradient(80% 60% at 20% 10%, rgb(163 28 27 / .55), transparent 60%), radial-gradient(70% 60% at 90% 80%, rgb(6 17 12 / .40), transparent 60%), linear-gradient(160deg, #0d1d15, #171717)",
       }}
     >
       <div aria-hidden className="canvas-grid absolute inset-0 opacity-70" />
@@ -32,7 +32,7 @@ function HeroPanel() {
       <Link href="/" className="relative z-10 flex items-center gap-2 p-6 font-semibold tracking-tight text-white">
         <span aria-hidden className="relative grid size-8 place-items-center bg-fg font-display text-xl leading-none font-normal text-bg">
           P
-          <span className="absolute right-1 bottom-1 size-1.5 bg-clay" />
+          <span className="absolute right-1 bottom-1 size-1.5 bg-crimson" />
         </span>
         <span className="font-display text-lg font-normal">
           Prompt to <em className="italic">Pixel</em>

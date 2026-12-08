@@ -34,7 +34,7 @@ export function Pricing({ onStart }: { onStart: () => void }) {
               )}
             >
               {b}
-              {b === "yearly" && off > 0 && <span className="ml-1 text-clay">−{Math.round(off * 100)}%</span>}
+              {b === "yearly" && off > 0 && <span className="ml-1 text-crimson-light">−{Math.round(off * 100)}%</span>}
             </button>
           ))}
         </div>
@@ -60,7 +60,7 @@ export function Pricing({ onStart }: { onStart: () => void }) {
                 )}
               <div className="flex items-baseline justify-between">
                 <h3 className="font-display text-2xl italic">{plan.name}</h3>
-                {hot && <span className="text-[10px] tracking-[0.2em] text-clay uppercase">Most chosen</span>}
+                {hot && <span className="text-[10px] tracking-[0.2em] text-crimson-light uppercase">Most chosen</span>}
               </div>
               <p className="-mt-3 text-sm text-stone">{plan.description}</p>
               <div>

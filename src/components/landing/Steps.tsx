@@ -42,7 +42,7 @@ export function Steps() {
                     onClick={() => setActive(i)}
                     className="grid w-full grid-cols-[3rem_1fr] items-baseline py-5 text-left"
                   >
-                    <span className={clsx("font-display text-xl italic", on ? "text-clay" : "text-stone")}>
+                    <span className={clsx("font-display text-xl italic", on ? "text-crimson-light" : "text-stone")}>
                       {String(i + 1).padStart(2, "0")}
                     </span>
                     <span>
@@ -65,7 +65,7 @@ export function Steps() {
                     <span aria-hidden className="absolute -top-px left-0 h-px w-full">
                       <span
                         key={`${active}-${paused}`}
-                        className="step-progress block h-full bg-ivory/70"
+                        className="step-progress block h-full bg-crimson"
                         style={{ animationDuration: `${STEP_MS}ms`, animationPlayState: paused ? "paused" : "running" }}
                       />
                     </span>

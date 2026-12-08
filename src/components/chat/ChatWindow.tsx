@@ -271,7 +271,7 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
             href={`/login?next=${encodeURIComponent(threadId ? `/c/${threadId}` : "/")}`}
             className={clsx(
               "flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium",
-              empty ? "bg-ivory text-ink hover:bg-white" : "bg-aurora rounded-lg text-accent-fg",
+              empty ? "bg-crimson text-ivory hover:bg-crimson-hover" : "bg-aurora rounded-lg text-accent-fg",
             )}
           >
             <LogIn className="size-4" />
@@ -303,7 +303,7 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
               <div className="grid gap-12 lg:grid-cols-12">
                 <div className="min-w-0 lg:col-span-7">
                   <p className="flex items-center gap-3 text-[11px] tracking-[0.2em] text-stone uppercase">
-                    <span aria-hidden className="h-px w-8 bg-clay" />
+                    <span aria-hidden className="h-px w-8 bg-crimson" />
                     {hero.kicker}
                   </p>
                   <h2 className="mt-6 font-display text-[3.1rem] leading-[0.98] font-normal tracking-[-0.015em] text-balance sm:text-[4.6rem]">
@@ -320,7 +320,7 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
                       autoFocus
                       placeholder={hero.placeholder}
                     />
-                    {skillHint && <p className="mt-3 text-xs text-clay">{skillHint}</p>}
+                    {skillHint && <p className="mt-3 text-xs text-crimson-light">{skillHint}</p>}
                     <QuickStarts onPick={pickIdea} />
                   </div>
                 </div>

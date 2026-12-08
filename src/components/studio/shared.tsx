@@ -48,7 +48,7 @@ export function Dropzone({
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="bg-ivory px-5 py-3 text-[13px] tracking-[0.08em] text-ink uppercase hover:bg-white"
+          className="bg-crimson px-5 py-3 text-[13px] tracking-[0.08em] text-ivory uppercase hover:bg-crimson-hover"
         >
           Choose a photo
         </button>

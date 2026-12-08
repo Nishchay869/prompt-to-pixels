@@ -375,7 +375,7 @@ export const PromptComposer = forwardRef<ComposerHandle, Props>(function PromptC
             disabled={!canSend}
             className={clsx(
               "grid size-9 place-items-center transition-opacity disabled:opacity-25 disabled:shadow-none",
-              hero ? "bg-ivory text-ink" : "bg-aurora rounded-full text-accent-fg shadow-lg shadow-accent/20",
+              hero ? "bg-crimson text-ivory" : "bg-aurora rounded-full text-accent-fg shadow-lg shadow-accent/20",
             )}
             aria-label="Send"
             title={uploading ? "Waiting for uploads…" : "Send (Enter)"}

@@ -184,7 +184,7 @@ export function EnhanceStudio() {
 
       <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
         <div className="flex items-center gap-4 border-t border-rule pt-4 text-[11px] tracking-[0.2em] text-stone uppercase">
-          <span className="font-display text-sm tracking-normal text-clay normal-case italic">Studio</span>
+          <span className="font-display text-sm tracking-normal text-crimson-light normal-case italic">Studio</span>
           <span>Photo enhance</span>
         </div>
         <h2 className="mt-8 max-w-3xl font-display text-[2.6rem] leading-[1.02] text-balance sm:text-[3.6rem]">
@@ -356,7 +356,7 @@ function Panel(props: {
       <ol className="border-b border-rule">
         {phase.stages.map((s, i) => (
           <li key={s} className="flex items-baseline gap-4 border-t border-rule py-5">
-            <span className={clsx("font-display text-lg italic", i <= phase.stage ? "text-clay" : "text-stone")}>
+            <span className={clsx("font-display text-lg italic", i <= phase.stage ? "text-crimson-light" : "text-stone")}>
               {String(i + 1).padStart(2, "0")}
             </span>
             <span className={i === phase.stage ? "text-ivory" : i < phase.stage ? "text-ivory/60" : "text-stone"}>
@@ -396,7 +396,7 @@ function Panel(props: {
             download="enhanced.png"
             target="_blank"
             rel="noreferrer"
-            className="flex items-center gap-2 bg-ivory px-5 py-3 text-[13px] tracking-[0.08em] text-ink uppercase hover:bg-white"
+            className="flex items-center gap-2 bg-crimson px-5 py-3 text-[13px] tracking-[0.08em] text-ivory uppercase hover:bg-crimson-hover"
           >
             <Download className="size-4" /> Download
           </a>
@@ -430,7 +430,7 @@ function Panel(props: {
         <ul className="mt-5 space-y-1.5 text-sm text-stone">
           {analysis.issues.map((i) => (
             <li key={i} className="flex gap-3">
-              <span aria-hidden className="text-clay">—</span>
+              <span aria-hidden className="text-crimson-light">—</span>
               {i}
             </li>
           ))}
@@ -442,7 +442,7 @@ function Panel(props: {
           <fieldset key={q.id} className="border-t border-rule py-6">
             <legend className="sr-only">{q.question}</legend>
             <p className="flex gap-3 text-[17px]">
-              <span className="font-display text-clay italic">{String(qi + 1).padStart(2, "0")}</span>
+              <span className="font-display text-crimson-light italic">{String(qi + 1).padStart(2, "0")}</span>
               {q.question}
             </p>
             {q.why && <p className="mt-1 pl-8 text-sm text-stone">{q.why}</p>}
@@ -462,7 +462,7 @@ function Panel(props: {
                     )}
                   >
                     {o.label}
-                    {oi === 0 && o.instruction && <span className={on ? "text-ink/60" : "text-clay"}> · suggested</span>}
+                    {oi === 0 && o.instruction && <span className={on ? "text-ink/60" : "text-crimson-light"}> · suggested</span>}
                   </button>
                 );
               })}
@@ -472,7 +472,7 @@ function Panel(props: {
 
         <div className="border-t border-rule py-6">
           <label htmlFor="enhance-extra" className="flex gap-3 text-[17px]">
-            <span className="font-display text-clay italic">{String(analysis.questions.length + 1).padStart(2, "0")}</span>
+            <span className="font-display text-crimson-light italic">{String(analysis.questions.length + 1).padStart(2, "0")}</span>
             Anything else?
           </label>
           <textarea
@@ -488,7 +488,7 @@ function Panel(props: {
         <fieldset className="border-t border-rule py-6">
           <legend className="sr-only">Upscale</legend>
           <p className="flex gap-3 text-[17px]">
-            <span className="font-display text-clay italic">{String(analysis.questions.length + 2).padStart(2, "0")}</span>
+            <span className="font-display text-crimson-light italic">{String(analysis.questions.length + 2).padStart(2, "0")}</span>
             How big should it be?
           </p>
           <p className="mt-1 pl-8 text-sm text-stone">
@@ -532,7 +532,7 @@ function Panel(props: {
         <button
           type="button"
           onClick={props.onRun}
-          className="group inline-flex items-center gap-3 bg-ivory px-6 py-3.5 text-[13px] tracking-[0.08em] text-ink uppercase hover:bg-white"
+          className="group inline-flex items-center gap-3 bg-crimson px-6 py-3.5 text-[13px] tracking-[0.08em] text-ivory uppercase hover:bg-crimson-hover"
         >
           Enhance photo
           <span aria-hidden className="transition-transform group-hover:translate-x-1">

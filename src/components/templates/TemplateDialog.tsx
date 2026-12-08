@@ -199,7 +199,7 @@ export function TemplateDialog({ template, onClose }: { template: Template; onCl
                     download={`${template.id}.png`}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center gap-2 bg-ivory px-5 py-3 text-[13px] tracking-[0.08em] text-ink uppercase hover:bg-white"
+                    className="flex items-center gap-2 bg-crimson px-5 py-3 text-[13px] tracking-[0.08em] text-ivory uppercase hover:bg-crimson-hover"
                   >
                     <Download className="size-4" /> Download
                   </a>
@@ -254,7 +254,7 @@ export function TemplateDialog({ template, onClose }: { template: Template; onCl
                     type="button"
                     onClick={run}
                     disabled={phase.k === "running" || !prompt.trim()}
-                    className="group inline-flex items-center gap-3 bg-ivory px-6 py-3.5 text-[13px] tracking-[0.08em] text-ink uppercase hover:bg-white disabled:opacity-60"
+                    className="group inline-flex items-center gap-3 bg-crimson px-6 py-3.5 text-[13px] tracking-[0.08em] text-ivory uppercase hover:bg-crimson-hover disabled:opacity-60"
                   >
                     {phase.k === "running" ? "Working on it…" : `Make it ${template.title.toLowerCase()}`}
                     {phase.k !== "running" && <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>}

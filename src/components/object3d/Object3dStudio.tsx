@@ -159,7 +159,7 @@ export function Object3dStudio() {
 
       <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
         <div className="flex items-center gap-4 border-t border-rule pt-4 text-[11px] tracking-[0.2em] text-stone uppercase">
-          <span className="font-display text-sm tracking-normal text-clay normal-case italic">Studio</span>
+          <span className="font-display text-sm tracking-normal text-crimson-light normal-case italic">Studio</span>
           <span>3D object video</span>
         </div>
         <h2 className="mt-8 max-w-3xl font-display text-[2.6rem] leading-[1.02] text-balance sm:text-[3.6rem]">
@@ -172,7 +172,7 @@ export function Object3dStudio() {
         <ol className="mt-8 flex flex-wrap gap-x-8 gap-y-2 text-sm">
           {["Say your idea", "Check the picture", "Build the 3D model", "Make the video"].map((t, i) => (
             <li key={t} className={clsx("flex items-baseline gap-2", i + 1 === step ? "text-ivory" : "text-stone")}>
-              <span className={clsx("font-display italic", i + 1 <= step ? "text-clay" : "text-stone")}>{i + 1}</span> {t}
+              <span className={clsx("font-display italic", i + 1 <= step ? "text-crimson-light" : "text-stone")}>{i + 1}</span> {t}
             </li>
           ))}
         </ol>
@@ -207,7 +207,7 @@ export function Object3dStudio() {
                 <button
                   type="submit"
                   disabled={phase.k === "thinking"}
-                  className="bg-ivory px-6 py-3.5 text-[13px] tracking-[0.08em] text-ink uppercase hover:bg-white disabled:opacity-60"
+                  className="bg-crimson px-6 py-3.5 text-[13px] tracking-[0.08em] text-ivory uppercase hover:bg-crimson-hover disabled:opacity-60"
                 >
                   {phase.k === "thinking" ? "Thinking…" : "Next →"}
                 </button>
@@ -236,7 +236,7 @@ export function Object3dStudio() {
                 {phase.ideas.questions.map((q, qi) => (
                   <fieldset key={q.id} className="border-t border-rule py-6">
                     <legend className="flex gap-3 text-[17px]">
-                      <span className="font-display text-clay italic">{String(qi + 1).padStart(2, "0")}</span>
+                      <span className="font-display text-crimson-light italic">{String(qi + 1).padStart(2, "0")}</span>
                       {q.question}
                     </legend>
                     <div className="mt-4 flex flex-wrap gap-2 pl-8">
@@ -255,7 +255,7 @@ export function Object3dStudio() {
                             )}
                           >
                             {o.label}
-                            {oi === 0 && <span className={on ? "text-ink/60" : "text-clay"}> · suggested</span>}
+                            {oi === 0 && <span className={on ? "text-ink/60" : "text-crimson-light"}> · suggested</span>}
                           </button>
                         );
                       })}
@@ -288,7 +288,7 @@ export function Object3dStudio() {
                   type="button"
                   disabled={phase.k === "drawing"}
                   onClick={draw}
-                  className="bg-ivory px-6 py-3.5 text-[13px] tracking-[0.08em] text-ink uppercase hover:bg-white disabled:opacity-60"
+                  className="bg-crimson px-6 py-3.5 text-[13px] tracking-[0.08em] text-ivory uppercase hover:bg-crimson-hover disabled:opacity-60"
                 >
                   {phase.k === "drawing" ? "Drawing it…" : "Draw it →"}
                 </button>
@@ -308,7 +308,7 @@ export function Object3dStudio() {
                   If it looks right, we&apos;ll turn it into a 3D model you can spin around. That takes about two minutes.
                 </p>
                 <div className="mt-8 flex flex-wrap gap-3">
-                  <button type="button" onClick={build} className="bg-ivory px-6 py-3.5 text-[13px] tracking-[0.08em] text-ink uppercase hover:bg-white">
+                  <button type="button" onClick={build} className="bg-crimson px-6 py-3.5 text-[13px] tracking-[0.08em] text-ivory uppercase hover:bg-crimson-hover">
                     Yes, make it 3D →
                   </button>
                   <button type="button" onClick={draw} className="border border-ivory/40 px-5 py-3 text-[13px] tracking-[0.08em] uppercase hover:border-ivory">

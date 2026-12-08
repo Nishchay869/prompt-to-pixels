@@ -18,7 +18,7 @@ export function TemplatesPage() {
       </header>
       <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
         <div className="flex items-center gap-4 border-t border-rule pt-4 text-[11px] tracking-[0.2em] text-stone uppercase">
-          <span className="font-display text-sm tracking-normal text-clay normal-case italic">Library</span>
+          <span className="font-display text-sm tracking-normal text-crimson-light normal-case italic">Library</span>
           <span>
             {TEMPLATES.length} templates · {CATEGORIES.length} categories
           </span>

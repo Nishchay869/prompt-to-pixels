@@ -450,7 +450,7 @@ function OperationCard({ op }: { op: AgentOperationItem }) {
         className="pointer-events-none absolute inset-0 opacity-70"
         style={{
           background:
-            "radial-gradient(45% 60% at 50% 45%, rgb(217 199 171 / 0.16), transparent 70%), radial-gradient(30% 40% at 62% 60%, rgb(185 138 94 / 0.08), transparent 70%)",
+            "radial-gradient(45% 60% at 50% 45%, rgb(163 28 27 / 0.16), transparent 70%), radial-gradient(30% 40% at 62% 60%, rgb(6 17 12 / 0.08), transparent 70%)",
         }}
       />
       <div className="relative grid size-32 place-items-center">
