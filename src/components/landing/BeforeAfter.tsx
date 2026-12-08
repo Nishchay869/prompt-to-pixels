@@ -52,6 +52,8 @@ export function BeforeAfter({
         value={pos}
         onChange={(e) => setPos(Number(e.target.value))}
         aria-label={`Compare ${label}: before versus after`}
+        // pan-y: a vertical swipe over the photo still scrolls the page on phones.
+        style={{ touchAction: "pan-y" }}
         className="absolute inset-0 size-full cursor-ew-resize opacity-0"
       />
     </div>

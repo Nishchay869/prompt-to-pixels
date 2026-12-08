@@ -94,6 +94,15 @@ export const PromptComposer = forwardRef<ComposerHandle, Props>(function PromptC
 
   const focus = useCallback(() => textareaRef.current?.focus(), []);
   useEffect(() => registerFocus(focus), [registerFocus, focus]);
+
+  // Autofocus only with a mouse/trackpad. On touch screens a focused field
+  // makes the browser scroll back to it whenever the address bar resizes the
+  // viewport, which yanked phones back to the top of the page; it can also
+  // pop the keyboard up unasked.
+  useEffect(() => {
+    if (!autoFocus || !window.matchMedia?.("(pointer: fine)").matches) return;
+    textareaRef.current?.focus({ preventScroll: true });
+  }, [autoFocus]);
   useImperativeHandle(ref, () => ({
     setText: (t) => {
       setText(t);
@@ -241,7 +250,6 @@ export const PromptComposer = forwardRef<ComposerHandle, Props>(function PromptC
       <textarea
         ref={textareaRef}
         value={text}
-        autoFocus={autoFocus}
         rows={1}
         onChange={(e) => setText(e.target.value)}
         onKeyDown={(e) => {
@@ -265,7 +273,9 @@ export const PromptComposer = forwardRef<ComposerHandle, Props>(function PromptC
         )}
       />
 
-      <div className="flex items-center justify-between gap-2 px-3 pb-3">
+      {/* On narrow screens the right-hand group wraps onto its own row rather
+          than squeezing the left group into a vertical stack. */}
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-3 pb-3">
         <div className="flex min-w-0 flex-wrap items-center gap-1">
           <input
             ref={fileRef}
@@ -336,7 +346,7 @@ export const PromptComposer = forwardRef<ComposerHandle, Props>(function PromptC
           </button>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="ml-auto flex items-center gap-1.5">
           <ModelPanel
             options={options}
             up={!hero}

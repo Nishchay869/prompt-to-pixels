@@ -14,7 +14,7 @@ import { faqs, finalCta, photos } from "./content";
  */
 export function Landing({ onStart }: { onStart: () => void }) {
   return (
-    <div className="mt-32 space-y-40 sm:mt-48 sm:space-y-56">
+    <div className="mt-24 space-y-28 sm:mt-48 sm:space-y-56">
       <Steps />
       <Templates />
       <Tools />
