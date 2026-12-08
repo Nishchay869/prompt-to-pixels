@@ -19,7 +19,6 @@ import { isSettled, type AgentAnswer, type Attachment, type Message } from "@/li
 import { MessageBubble } from "./MessageBubble";
 import { PromptComposer, type ComposerHandle } from "./PromptComposer";
 import { QuickStarts, type Idea } from "./IdeaGallery";
-import { CreditsBadge } from "./CreditsBadge";
 import { Landing, LANDING_NAV } from "@/components/landing/Landing";
 import { hero, photos } from "@/components/landing/content";
 import { TiltPhoto } from "@/components/landing/TiltPhoto";
@@ -285,7 +284,6 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
           <div className="ml-auto flex items-center gap-2 lg:ml-0">
             {member ? (
               <>
-                <CreditsBadge threadId={threadId} />
                 <button
                   onClick={() => setDrawerOpen(true)}
                   className="flex items-center gap-1.5 px-3 py-2 text-[13px] whitespace-nowrap text-stone transition-colors hover:text-ivory"
@@ -340,7 +338,6 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
         <h1 className="min-w-0 flex-1 truncate text-sm font-medium">
           {threadId ? thread.title ?? "" : ""}
         </h1>
-        <CreditsBadge threadId={threadId} />
         <button
           onClick={() => setDrawerOpen(true)}
           className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm text-muted hover:bg-panel-2 hover:text-fg"

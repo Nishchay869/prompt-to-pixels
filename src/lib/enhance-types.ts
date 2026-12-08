@@ -33,6 +33,8 @@ export interface EnhanceRequest {
    * "template" sends the instruction unwrapped so it can restyle the photo.
    */
   mode?: "retouch" | "template";
+  /** Image editor to use (an EDIT_MODELS id); the default when missing. */
+  model?: string;
 }
 
 export interface EnhanceResult {

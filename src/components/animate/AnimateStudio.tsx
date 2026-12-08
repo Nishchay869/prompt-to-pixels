@@ -9,6 +9,7 @@ import { Spiral } from "@/components/ui/Spiral";
 import { BackHome, Dropzone, imageSize } from "@/components/studio/shared";
 import { uploadFile } from "@/lib/upload";
 import type { AnimateIdeas, AnimateStatus, AnimateStyle } from "@/lib/animate-types";
+import { onDownload } from "@/lib/download";
 
 interface Source {
   url: string;
@@ -273,6 +274,7 @@ export function AnimateStudio() {
                       <a
                         href={phase.videoUrl}
                         download="video.mp4"
+                        onClick={onDownload(phase.videoUrl, "video")}
                         target="_blank"
                         rel="noreferrer"
                         className="flex items-center gap-2 bg-crimson px-5 py-3 text-[13px] tracking-[0.08em] text-ivory uppercase hover:bg-crimson-hover"

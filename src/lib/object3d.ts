@@ -3,15 +3,15 @@ import "server-only";
 import { z } from "zod";
 import { fal, isMock } from "./fal";
 import { HttpError } from "./guest";
+import { squareImage } from "./image-run";
 import type { Object3dConcept, Object3dIdeas, Object3dStatus } from "./object3d-types";
 
 /**
  * Idea → 3D object. A language model turns the idea into a few questions and
- * twists; an image model draws a clean concept; an image-to-3D model builds a
+ * twists; the chosen image model draws a clean concept; an image-to-3D model builds a
  * textured GLB on fal's queue. The turntable video is recorded in the browser.
  */
 const TEXT_MODEL = "google/gemini-3.8-flash";
-const IMAGE_ENDPOINT = "fal-ai/nano-banana";
 const MODEL3D_ENDPOINT = "fal-ai/hunyuan3d-v3/image-to-3d";
 
 const MOCK_IMAGE = "https://v3b.fal.media/files/b/0a8686ae/sGIaYWOna5Zabtl5PBjDt_preview.png";
@@ -66,7 +66,7 @@ export async function ideasFor(idea: string): Promise<Object3dIdeas> {
 }
 
 /** Draw a clean concept image that 3D reconstruction works well from. */
-export async function conceptFor(idea: string, details: string[]): Promise<Object3dConcept> {
+export async function conceptFor(idea: string, details: string[], model?: string): Promise<Object3dConcept> {
   const text = cleanIdea(idea);
   const extra = details.map((d) => d.trim()).filter(Boolean).slice(0, 6).join(", ");
   const prompt = [
@@ -78,11 +78,7 @@ export async function conceptFor(idea: string, details: string[]): Promise<Objec
     await new Promise((r) => setTimeout(r, 1500));
     return { imageUrl: MOCK_IMAGE, prompt };
   }
-  const res = await fal().subscribe(IMAGE_ENDPOINT, {
-    input: { prompt, num_images: 1, aspect_ratio: "1:1", output_format: "png" },
-  });
-  const url = (res.data as { images?: Array<{ url: string }> }).images?.[0]?.url;
-  if (!url) throw new Error("The picture came back empty. Try again.");
+  const { url } = await squareImage(model, prompt);
   return { imageUrl: url, prompt };
 }
 

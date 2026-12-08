@@ -8,10 +8,11 @@ import { useStudio } from "@/components/StudioProvider";
 import { Spiral } from "@/components/ui/Spiral";
 import { Photo } from "@/components/landing/primitives";
 import { BeforeAfter } from "@/components/landing/BeforeAfter";
-import { Dropzone, imageSize } from "@/components/studio/shared";
+import { Dropzone, imageSize, ImageModelSelect, useImageModel } from "@/components/studio/shared";
 import { uploadFile } from "@/lib/upload";
 import { upscaleFactor, type EnhanceEvent, type EnhanceResult } from "@/lib/enhance-types";
 import { CATEGORIES, templateImage, type Template } from "./data";
+import { onDownload } from "@/lib/download";
 
 interface Source {
   url: string;
@@ -41,6 +42,7 @@ export function TemplateDialog({ template, onClose }: { template: Template; onCl
   const [prompt, setPrompt] = useState(template.prompt);
   const [showPrompt, setShowPrompt] = useState(false);
   const [upscale, setUpscale] = useState(false);
+  const [model, setModel] = useImageModel("edit", "p2p.template.model");
   const [error, setError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const category = CATEGORIES.find((c) => c.id === template.category);
@@ -86,6 +88,7 @@ export function TemplateDialog({ template, onClose }: { template: Template; onCl
           extra: "",
           upscale: upscale ? 2 : 0,
           mode: "template",
+          model,
         }),
       });
       if (!res.ok || !res.body) {
@@ -197,6 +200,7 @@ export function TemplateDialog({ template, onClose }: { template: Template; onCl
                   <a
                     href={phase.result.url}
                     download={`${template.id}.png`}
+                    onClick={onDownload(phase.result.url, template.id)}
                     target="_blank"
                     rel="noreferrer"
                     className="flex items-center gap-2 bg-crimson px-5 py-3 text-[13px] tracking-[0.08em] text-ivory uppercase hover:bg-crimson-hover"
@@ -249,6 +253,13 @@ export function TemplateDialog({ template, onClose }: { template: Template; onCl
                   />
                   Also make it sharper and bigger (2×)
                 </label>
+                <ImageModelSelect
+                  kind="edit"
+                  value={model}
+                  onChange={setModel}
+                  disabled={phase.k === "running"}
+                  className="mt-4"
+                />
                 <div className="mt-8 flex flex-wrap items-center gap-4">
                   <button
                     type="button"

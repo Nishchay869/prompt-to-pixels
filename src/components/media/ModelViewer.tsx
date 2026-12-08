@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type DetailedHTMLProps, type HTMLAttributes } from "react";
 import { Box, Loader2 } from "lucide-react";
+import { onDownload } from "@/lib/download";
 
 type ModelViewerAttrs = DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement> & {
   src: string;
@@ -45,7 +46,7 @@ export function ModelViewer({ src, className }: { src: string; className?: strin
 
   if (failed) {
     return (
-      <a href={src} target="_blank" rel="noreferrer" className="flex items-center gap-2 p-4 text-sm underline">
+      <a href={src} target="_blank" rel="noreferrer" download onClick={onDownload(src, "3d-model")} className="flex items-center gap-2 p-4 text-sm underline">
         <Box className="size-4" /> Download 3D model
       </a>
     );

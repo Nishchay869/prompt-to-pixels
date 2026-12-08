@@ -51,46 +51,6 @@ export function agent(): AgentClient {
 
 export { isAgentStopped };
 
-let balanceCache: { at: number; value: BalanceResult } | null = null;
-export type BalanceResult =
-  | { ok: true; amount: number; currency: string }
-  | { ok: false; note: string };
-
-/**
- * fal account credit balance (Platform API: GET /v1/account/billing?expand=credits).
- * Needs a key allowed to read billing; FAL_ADMIN_KEY is used when set,
- * otherwise FAL_KEY. Cached for 60 s.
- */
-export async function falBalance(): Promise<BalanceResult> {
-  if (isMock()) return { ok: true, amount: 9.42, currency: "USD" };
-  if (balanceCache && Date.now() - balanceCache.at < 60_000) return balanceCache.value;
-  const key = process.env.FAL_ADMIN_KEY || process.env.FAL_KEY;
-  let value: BalanceResult;
-  if (!key) {
-    value = { ok: false, note: "No fal key configured." };
-  } else {
-    try {
-      const r = await fetch("https://api.fal.ai/v1/account/billing?expand=credits", {
-        headers: { Authorization: `Key ${key}` },
-      });
-      const d = (await r.json().catch(() => ({}))) as {
-        credits?: { current_balance?: number; currency?: string };
-      };
-      if (r.ok && typeof d.credits?.current_balance === "number") {
-        value = { ok: true, amount: d.credits.current_balance, currency: d.credits.currency ?? "USD" };
-      } else if (r.status === 401 || r.status === 403) {
-        value = { ok: false, note: "Add FAL_ADMIN_KEY (a key with billing access) to show your balance." };
-      } else {
-        value = { ok: false, note: "Balance unavailable right now." };
-      }
-    } catch {
-      value = { ok: false, note: "Balance unavailable right now." };
-    }
-  }
-  balanceCache = { at: Date.now(), value };
-  return value;
-}
-
 /**
  * Convert an SDK response view into a JSON-safe snapshot. The view's getters
  * (output_text, artifacts, pending_inputs) are not enumerable, so we copy them

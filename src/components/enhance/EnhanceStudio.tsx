@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
 import { Download, Menu, MessageSquare, RotateCcw, Wand2 } from "lucide-react";
-import { BackHome, Dropzone, imageSize } from "@/components/studio/shared";
+import { BackHome, Dropzone, ImageModelSelect, imageSize, useImageModel } from "@/components/studio/shared";
 import { useStudio } from "@/components/StudioProvider";
 import { Spiral } from "@/components/ui/Spiral";
 import { BeforeAfter } from "@/components/landing/BeforeAfter";
@@ -15,6 +15,7 @@ import {
   type EnhanceEvent,
   type EnhanceResult,
 } from "@/lib/enhance-types";
+import { onDownload } from "@/lib/download";
 
 interface Source {
   /** Public https URL the models can read. */
@@ -54,6 +55,7 @@ export function EnhanceStudio() {
   const [choice, setChoice] = useState<Record<string, number>>({});
   const [extra, setExtra] = useState("");
   const [upscale, setUpscale] = useState(2);
+  const [model, setModel] = useImageModel("edit", "p2p.enhance.model");
   const fileInput = useRef<HTMLInputElement>(null);
 
   const analyze = useCallback(async (src: Source) => {
@@ -124,7 +126,7 @@ export function EnhanceStudio() {
       const res = await fetch("/api/enhance/run", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ imageUrl: src.url, width: src.width, height: src.height, instructions, extra, upscale }),
+        body: JSON.stringify({ imageUrl: src.url, width: src.width, height: src.height, instructions, extra, upscale, model }),
       });
       if (!res.ok || !res.body) {
         const data = await res.json().catch(() => ({}));
@@ -227,6 +229,8 @@ export function EnhanceStudio() {
                   setExtra={setExtra}
                   upscale={upscale}
                   setUpscale={setUpscale}
+                  model={model}
+                  setModel={setModel}
                   onRun={run}
                   onKeepEditing={keepEditing}
                   onSendToChat={sendToChat}
@@ -335,6 +339,8 @@ function Panel(props: {
   setExtra: (s: string) => void;
   upscale: number;
   setUpscale: (n: number) => void;
+  model: string;
+  setModel: (id: string) => void;
   onRun: () => void;
   onKeepEditing: () => void;
   onSendToChat: () => void;
@@ -396,6 +402,7 @@ function Panel(props: {
           <a
             href={result.url}
             download="enhanced.png"
+            onClick={onDownload(result.url, "enhanced")}
             target="_blank"
             rel="noreferrer"
             className="flex items-center gap-2 bg-crimson px-5 py-3 text-[13px] tracking-[0.08em] text-ivory uppercase hover:bg-crimson-hover"
@@ -530,7 +537,9 @@ function Panel(props: {
         </fieldset>
       </div>
 
-      <div className="mt-8 flex flex-wrap items-center gap-4">
+      <ImageModelSelect kind="edit" value={props.model} onChange={props.setModel} className="mt-8" />
+
+      <div className="mt-6 flex flex-wrap items-center gap-4">
         <button
           type="button"
           onClick={props.onRun}

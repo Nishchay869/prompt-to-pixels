@@ -43,6 +43,7 @@ import type {
   Message,
 } from "@/lib/types";
 import { isSettled } from "@/lib/types";
+import { onDownload } from "@/lib/download";
 
 interface Props {
   message: Message;
@@ -546,6 +547,7 @@ function MediaGrid({
                   <a
                     href={f.url}
                     download
+                    onClick={onDownload(f.url, "3d-model")}
                     target="_blank"
                     rel="noreferrer"
                     className="absolute top-2 right-2 grid size-8 place-items-center rounded-lg bg-black/60 text-white hover:bg-black/80"
@@ -561,7 +563,7 @@ function MediaGrid({
                 </a>
               )}
               {(kind === "image" || kind === "video") && (
-                <figcaption className="pointer-events-none absolute top-2 right-2 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                <figcaption className="pointer-events-none absolute top-2 right-2 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100">
                   <IconBtn label="Refine this" onClick={() => onReuse(att)}>
                     <Wand2 className="size-3.5" />
                   </IconBtn>
@@ -609,6 +611,7 @@ function AudioCard({ url }: { url: string }) {
         <a
           href={url}
           download
+          onClick={onDownload(url, "audio")}
           target="_blank"
           rel="noreferrer"
           className="grid size-8 place-items-center rounded-lg text-muted hover:bg-panel hover:text-fg"
@@ -637,7 +640,7 @@ function IconBtn({
   const cls =
     "pointer-events-auto grid size-8 place-items-center rounded-lg bg-black/60 text-white backdrop-blur hover:bg-black/80";
   return href ? (
-    <a href={href} target="_blank" rel="noreferrer" download className={cls} title={label} aria-label={label}>
+    <a href={href} target="_blank" rel="noreferrer" download onClick={onDownload(href)} className={cls} title={label} aria-label={label}>
       {children}
     </a>
   ) : (
@@ -662,6 +665,19 @@ function Lightbox({ src, onClose }: { src: string; onClose: () => void }) {
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={src} alt="Generated image, full size" className="max-h-full max-w-full rounded-lg object-contain" />
+      <a
+        href={src}
+        target="_blank"
+        rel="noreferrer"
+        download
+        onClick={(e) => {
+          e.stopPropagation();
+          onDownload(src)(e);
+        }}
+        className="absolute top-4 right-16 flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm text-white hover:bg-white/20"
+      >
+        <Download className="size-4" /> Download
+      </a>
       <button
         onClick={onClose}
         className="absolute top-4 right-4 rounded-full bg-white/10 p-2 text-white hover:bg-white/20"

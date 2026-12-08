@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import clsx from "clsx";
 import Link from "next/link";
-import { ArrowLeft, ImageUp } from "lucide-react";
+import { ArrowLeft, ChevronDown, ImageUp } from "lucide-react";
+import { modelsFor, pickModel, type ImageModelKind } from "@/lib/image-models";
 
 /** Shared pieces of the studio pages (Enhance, Animate, 3D, Templates). */
 
@@ -102,4 +103,69 @@ export function imageSize(src: string): Promise<{ width: number; height: number 
     img.onerror = () => reject(new Error("Couldn't read that image."));
     img.src = src;
   });
+}
+
+/** Same-tab listeners for useImageModel (the storage event only fires in other tabs). */
+const modelListeners = new Set<() => void>();
+
+/**
+ * The image model a studio uses, remembered per studio in localStorage.
+ * The server render uses the default so hydration matches.
+ */
+export function useImageModel(kind: ImageModelKind, storageKey: string) {
+  const saved = useSyncExternalStore(
+    (onChange) => {
+      modelListeners.add(onChange);
+      window.addEventListener("storage", onChange);
+      return () => {
+        modelListeners.delete(onChange);
+        window.removeEventListener("storage", onChange);
+      };
+    },
+    () => localStorage.getItem(storageKey),
+    () => null,
+  );
+  const choose = (id: string) => {
+    localStorage.setItem(storageKey, pickModel(kind, id).id);
+    modelListeners.forEach((fn) => fn());
+  };
+  return [pickModel(kind, saved).id, choose] as const;
+}
+
+/** "Model" dropdown for the studios. */
+export function ImageModelSelect({
+  kind,
+  value,
+  onChange,
+  disabled,
+  className,
+}: {
+  kind: ImageModelKind;
+  value: string;
+  onChange: (id: string) => void;
+  disabled?: boolean;
+  className?: string;
+}) {
+  const current = pickModel(kind, value);
+  return (
+    <label className={clsx("flex flex-wrap items-center gap-x-3 gap-y-1 text-sm", disabled && "opacity-60", className)}>
+      <span className="text-stone">Model</span>
+      <span className="relative">
+        <select
+          value={current.id}
+          disabled={disabled}
+          onChange={(e) => onChange(e.target.value)}
+          className="appearance-none border border-rule bg-ink py-1.5 pr-8 pl-3 text-[13px] text-ivory focus:border-ivory/60 focus:outline-none disabled:cursor-not-allowed"
+        >
+          {modelsFor(kind).map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.label}
+            </option>
+          ))}
+        </select>
+        <ChevronDown className="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-stone" />
+      </span>
+      <span className="text-xs text-stone">{current.note}</span>
+    </label>
+  );
 }

@@ -3,15 +3,15 @@ import "server-only";
 import { z } from "zod";
 import { fal, isMock } from "./fal";
 import { HttpError } from "./guest";
+import { editImage } from "./image-run";
 import { upscaleFactor, type EnhanceAnalysis, type EnhanceEvent, type EnhanceRequest } from "./enhance-types";
 
 /**
  * Photo enhancement: a vision model looks at the photo and proposes targeted
- * questions; the chosen fixes are applied with an image editor, then the
+ * questions; the chosen fixes are applied with the chosen image editor, then the
  * result is upscaled for real pixel detail.
  */
 const VISION_MODEL = "google/gemini-3.8-flash";
-const EDIT_ENDPOINT = "fal-ai/nano-banana/edit";
 const UPSCALE_ENDPOINT = "fal-ai/seedvr/upscale/image";
 
 const SYSTEM_PROMPT = `You are a senior photo retoucher for fashion and e-commerce brands.
@@ -120,11 +120,7 @@ export async function runEnhance(req: EnhanceRequest, emit: (e: EnhanceEvent) =>
       ]
         .filter(Boolean)
         .join("\n\n");
-      const res = await fal().subscribe(EDIT_ENDPOINT, {
-        input: { prompt, image_urls: [url], num_images: 1, output_format: "png", aspect_ratio: "auto" },
-      });
-      const img = (res.data as { images?: Array<{ url: string; width?: number; height?: number }> }).images?.[0];
-      if (!img?.url) throw new Error("The editor returned no image.");
+      const img = await editImage(req.model, prompt, url);
       url = img.url;
       width = img.width ?? width;
       height = img.height ?? height;

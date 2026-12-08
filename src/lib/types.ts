@@ -209,24 +209,15 @@ export interface Message {
 export interface Creation {
   id: string;
   guest_id: string;
-  thread_id: string;
-  message_id: string;
+  /** Null for studio results (Enhance, Templates, Animate, 3D). */
+  thread_id: string | null;
+  message_id: string | null;
   fal_artifact_id: string;
   media_type: MediaKind;
   url: string;
   mime_type: string | null;
   prompt: string | null;
   created_at: string;
-}
-
-/** Credits panel data from /api/credits. */
-export interface CreditsInfo {
-  /** fal account balance; null when the key can't read billing. */
-  balance: { amount: number; currency: string } | null;
-  balanceNote: string | null;
-  /** Total generation spend across this owner's chats (USD). */
-  spent: number;
-  runs: number;
 }
 
 /** Per-chat generation summary from fal (USD). */

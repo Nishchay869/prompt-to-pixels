@@ -4,6 +4,7 @@ import { pipeAgentToSSE } from "@/lib/agent-stream";
 import { HttpError, jsonError } from "@/lib/guest";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/supabase";
+import { toFalUrl } from "@/lib/fal-hosted";
 import type { Attachment } from "@/lib/types";
 import { briefFor, sanitizeOptions, toOverrides } from "@/lib/presets";
 
@@ -35,6 +36,12 @@ export async function POST(req: Request) {
       throw new HttpError(400, "Describe what you want to create.");
     }
 
+    // fal only takes its own storage URLs; saved creations live in Supabase.
+    // Before anything is saved, so a failed copy leaves no half-made message.
+    const sendable = await Promise.all(
+      attachments.map(async (a) => (a.falArtifactId ? a : { ...a, url: await toFalUrl(a.url) })),
+    );
+
     const repo = db();
     let thread = body?.threadId
       ? await repo.getThread(guestId, body.threadId)
@@ -59,7 +66,7 @@ export async function POST(req: Request) {
     const options = sanitizeOptions(body?.options);
     const request = buildRequest(
       text,
-      attachments,
+      sendable,
       thread.fal_conversation_id,
       briefFor(options),
       toOverrides(options),
@@ -151,8 +158,13 @@ function sanitizeAttachments(input: unknown): Attachment[] {
       url: a.url,
       mimeType: typeof a.mimeType === "string" ? a.mimeType : undefined,
       name: typeof a.name === "string" ? a.name.slice(0, 200) : undefined,
+      // Only real fal artifact ids. Studio creations use our own "studio-…"
+      // ids, which fal rejects ("Invalid or unsupported SDK request"); they
+      // are sent by URL instead.
       falArtifactId:
-        typeof a.falArtifactId === "string" ? a.falArtifactId : undefined,
+        typeof a.falArtifactId === "string" && !a.falArtifactId.startsWith("studio-")
+          ? a.falArtifactId
+          : undefined,
     }));
 }
 

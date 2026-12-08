@@ -24,9 +24,19 @@ import type {
  * the app fully usable for development. It does not survive restarts.
  */
 
+/**
+ * Title of the hidden chat that holds studio results when the database still
+ * requires every creation to belong to a chat (see lib/creations.ts). It is
+ * never listed in the sidebar.
+ */
+export const STUDIO_THREAD_TITLE = "__studio__";
+
 export interface Repo {
   readonly kind: "supabase" | "memory";
+  /** The owner's chats, without the hidden studio chat. */
   listThreads(guestId: string): Promise<Thread[]>;
+  /** The owner's oldest chat with this exact title, if any. */
+  findThreadByTitle(guestId: string, title: string): Promise<Thread | null>;
   getThread(guestId: string, id: string): Promise<Thread | null>;
   createThread(guestId: string, title: string): Promise<Thread>;
   updateThread(
@@ -58,6 +68,8 @@ export interface Repo {
     rows: Omit<Creation, "id" | "created_at">[],
   ): Promise<void>;
   listCreations(guestId: string, limit?: number): Promise<Creation[]>;
+  /** Remove one of the owner's creations; returns it, or null if not theirs. */
+  deleteCreation(guestId: string, id: string): Promise<Creation | null>;
 
   listSkills(ownerId: string): Promise<Skill[]>;
   createSkill(ownerId: string, input: SkillInput): Promise<Skill>;
@@ -66,9 +78,6 @@ export interface Repo {
 
   /** Point a creation at its permanent (Supabase Storage) URL. */
   setCreationUrl(ownerId: string, falArtifactId: string, url: string): Promise<void>;
-
-  /** Sum of generation cost (USD) across the owner's assistant messages. */
-  spendSummary(ownerId: string): Promise<{ spent: number; runs: number }>;
 
   /** Move a guest's data to a signed-in user (first sign-in). */
   claimGuestData(guestId: string, userId: string): Promise<void>;
@@ -95,9 +104,23 @@ function supabaseRepo(sb: SupabaseClient): Repo {
           .from("threads")
           .select("*")
           .eq("guest_id", guestId)
+          .neq("title", STUDIO_THREAD_TITLE)
           .order("updated_at", { ascending: false })
           .limit(100),
       ) as Thread[];
+    },
+
+    async findThreadByTitle(guestId, title) {
+      return must(
+        await sb
+          .from("threads")
+          .select("*")
+          .eq("guest_id", guestId)
+          .eq("title", title)
+          .order("created_at", { ascending: true })
+          .limit(1)
+          .maybeSingle(),
+      ) as Thread | null;
     },
 
     async getThread(guestId, id) {
@@ -197,6 +220,19 @@ function supabaseRepo(sb: SupabaseClient): Repo {
       ) as Creation[];
     },
 
+    async deleteCreation(guestId, id) {
+      if (!isUuid(id)) return null;
+      return must(
+        await sb
+          .from("creations")
+          .delete()
+          .eq("guest_id", guestId)
+          .eq("id", id)
+          .select("*")
+          .maybeSingle(),
+      ) as Creation | null;
+    },
+
     async listSkills(ownerId) {
       return must(
         await sb
@@ -245,19 +281,6 @@ function supabaseRepo(sb: SupabaseClient): Repo {
       );
     },
 
-    async spendSummary(ownerId) {
-      const rows = must(
-        await sb
-          .from("messages")
-          .select("cost:snapshot->cost_usd, threads!inner(guest_id)")
-          .eq("threads.guest_id", ownerId)
-          .eq("role", "assistant")
-          .not("snapshot", "is", null)
-          .limit(5000),
-      ) as Array<{ cost: number | null }>;
-      return summarize(rows.map((r) => r.cost));
-    },
-
     async claimGuestData(guestId, userId) {
       if (guestId === userId) return;
       for (const table of ["threads", "creations", "skills"]) {
@@ -276,18 +299,6 @@ interface MemoryState {
   messages: Map<string, Message>;
   creations: Map<string, Creation>;
   skills: Map<string, Skill & { guest_id: string }>;
-}
-
-function summarize(costs: Array<number | null | undefined>) {
-  let spent = 0;
-  let runs = 0;
-  for (const c of costs) {
-    if (typeof c === "number" && Number.isFinite(c) && c > 0) {
-      spent += c;
-      runs += 1;
-    }
-  }
-  return { spent: Math.round(spent * 10000) / 10000, runs };
 }
 
 function stripOwner(k: Skill & { guest_id: string }): Skill {
@@ -314,8 +325,15 @@ function memoryRepo(): Repo {
 
     async listThreads(guestId) {
       return [...s.threads.values()]
-        .filter((t) => t.guest_id === guestId)
+        .filter((t) => t.guest_id === guestId && t.title !== STUDIO_THREAD_TITLE)
         .sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+    },
+    async findThreadByTitle(guestId, title) {
+      return (
+        [...s.threads.values()]
+          .filter((t) => t.guest_id === guestId && t.title === title)
+          .sort((a, b) => a.created_at.localeCompare(b.created_at))[0] ?? null
+      );
     },
     async getThread(guestId, id) {
       const t = s.threads.get(id);
@@ -391,6 +409,16 @@ function memoryRepo(): Repo {
         .slice(0, limit);
     },
 
+    async deleteCreation(guestId, id) {
+      for (const [k, c] of s.creations) {
+        if (c.id === id && c.guest_id === guestId) {
+          s.creations.delete(k);
+          return c;
+        }
+      }
+      return null;
+    },
+
     async listSkills(ownerId) {
       // Older dev-server state may predate the skills map.
       s.skills ??= new Map();
@@ -422,14 +450,6 @@ function memoryRepo(): Repo {
       const key = `${ownerId}:${falArtifactId}`;
       const c = s.creations.get(key);
       if (c) s.creations.set(key, { ...c, url });
-    },
-    async spendSummary(ownerId) {
-      const mine = new Set([...s.threads.values()].filter((t) => t.guest_id === ownerId).map((t) => t.id));
-      return summarize(
-        [...s.messages.values()]
-          .filter((m) => m.role === "assistant" && mine.has(m.thread_id))
-          .map((m) => m.snapshot?.cost_usd ?? null),
-      );
     },
     async claimGuestData(guestId, userId) {
       if (guestId === userId) return;

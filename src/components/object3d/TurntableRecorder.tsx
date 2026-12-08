@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { Box, Download, Loader2, RotateCcw, Video } from "lucide-react";
+import { onDownload } from "@/lib/download";
 
 /** The bits of <model-viewer>'s element API we drive. */
 type ModelViewerElement = HTMLElement & {
@@ -144,7 +145,7 @@ export function TurntableRecorder({ glbUrl, title: defaultTitle }: { glbUrl: str
 
   if (lib === "failed") {
     return (
-      <a href={glbUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-sm underline">
+      <a href={glbUrl} target="_blank" rel="noreferrer" download onClick={onDownload(glbUrl, "3d-model")} className="flex items-center gap-2 text-sm underline">
         <Box className="size-4" /> Download the 3D model
       </a>
     );
@@ -310,7 +311,7 @@ export function TurntableRecorder({ glbUrl, title: defaultTitle }: { glbUrl: str
               {recording !== null ? `Recording… ${Math.round(recording * 100)}%` : "Make the video"}
             </button>
           )}
-          <a href={glbUrl} target="_blank" rel="noreferrer" download className="flex items-center gap-2 px-3 py-3 text-[13px] text-stone hover:text-ivory">
+          <a href={glbUrl} target="_blank" rel="noreferrer" download onClick={onDownload(glbUrl, "3d-model")} className="flex items-center gap-2 px-3 py-3 text-[13px] text-stone hover:text-ivory">
             <Box className="size-4" /> Download 3D file (.glb)
           </a>
         </div>

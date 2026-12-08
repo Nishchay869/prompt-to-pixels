@@ -2,6 +2,8 @@ import { runEnhance } from "@/lib/enhance";
 import { agent } from "@/lib/fal";
 import { jsonError } from "@/lib/guest";
 import { requireUser } from "@/lib/auth";
+import { pickModel } from "@/lib/image-models";
+import { saveStudioCreation } from "@/lib/creations";
 import type { EnhanceEvent, EnhanceRequest } from "@/lib/enhance-types";
 
 // Retouch + upscale can take a couple of minutes.
@@ -14,7 +16,7 @@ export const maxDuration = 300;
  */
 export async function POST(req: Request) {
   try {
-    await requireUser();
+    const ownerId = await requireUser();
     agent();
     const body = (await req.json().catch(() => null)) as Partial<EnhanceRequest> | null;
     const request: EnhanceRequest = {
@@ -27,6 +29,7 @@ export async function POST(req: Request) {
       extra: typeof body?.extra === "string" ? body.extra : "",
       upscale: [0, 1, 2, 4].includes(Number(body?.upscale)) ? Number(body?.upscale) : 0,
       mode: body?.mode === "template" ? "template" : "retouch",
+      model: pickModel("edit", body?.model).id,
     };
 
     const encoder = new TextEncoder();
@@ -34,7 +37,20 @@ export async function POST(req: Request) {
       async start(controller) {
         const send = (e: EnhanceEvent) => controller.enqueue(encoder.encode(JSON.stringify(e) + "\n"));
         try {
-          await runEnhance(request, send);
+          // runEnhance doesn't wait for emit, so hold the stream open for the save.
+          let saving: Promise<void> | null = null;
+          await runEnhance(request, (e) => {
+            if (e.type !== "done") return send(e);
+            // Keep it in "My creations", and hand back the permanent copy.
+            saving = saveStudioCreation({
+              ownerId,
+              key: crypto.randomUUID(),
+              url: e.result.url,
+              mediaType: "image",
+              prompt: creationLabel(request),
+            }).then((url) => send({ ...e, result: { ...e.result, url } }));
+          });
+          await saving;
         } catch (err) {
           const res = jsonError(err);
           const data = (await res.json().catch(() => ({}))) as { error?: string };
@@ -50,6 +66,12 @@ export async function POST(req: Request) {
   } catch (err) {
     return jsonError(err);
   }
+}
+
+function creationLabel(r: EnhanceRequest) {
+  if (r.mode === "template") return `Template: ${r.instructions[0] ?? ""}`;
+  const changes = [...r.instructions, r.extra.trim()].filter(Boolean);
+  return changes.length ? `Enhanced: ${changes.join("; ")}` : "Enhanced: upscaled";
 }
 
 function clampInt(v: unknown, min: number, max: number) {

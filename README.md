@@ -38,7 +38,6 @@ npm run dev                     # http://localhost:3000
 | `SUPABASE_URL` | for persistence | Project URL, e.g. `https://xyz.supabase.co` |
 | `SUPABASE_SERVICE_ROLE_KEY` | for persistence | `service_role` / `sb_secret_…` key (server only) |
 | `SUPABASE_ANON_KEY` | for login | `anon` / `sb_publishable_…` key |
-| `FAL_ADMIN_KEY` | optional | fal key with billing access, only to show the credit balance |
 
 - **No Supabase?** The app runs with an in-memory store, which is fine for trying it out.
 - **No fal key?** `FAL_MOCK=1 npm run dev` uses a local test double with placeholder media and no cost, which is handy for UI work and tests.

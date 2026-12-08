@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from "react";
 import clsx from "clsx";
-import { Menu, RotateCcw } from "lucide-react";
+import { Download, Menu, RotateCcw } from "lucide-react";
 import { useStudio } from "@/components/StudioProvider";
-import { BackHome } from "@/components/studio/shared";
+import { BackHome, ImageModelSelect, useImageModel } from "@/components/studio/shared";
 import { Spiral } from "@/components/ui/Spiral";
 import type { Object3dIdeas, Object3dStatus } from "@/lib/object3d-types";
 import { TurntableRecorder } from "./TurntableRecorder";
+import { onDownload } from "@/lib/download";
 
 type Phase =
   | { k: "idle" }
@@ -40,6 +41,7 @@ export function Object3dStudio() {
   const [idea, setIdea] = useState("");
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [error, setError] = useState<string | null>(null);
+  const [model, setModel] = useImageModel("text-to-image", "p2p.object3d.model");
 
   const think = async (text: string) => {
     const t = text.trim();
@@ -77,7 +79,7 @@ export function Object3dStudio() {
       const res = await fetch("/api/object3d/concept", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idea: t, details }),
+        body: JSON.stringify({ idea: t, details, model }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "We couldn't draw it.");
@@ -286,7 +288,15 @@ export function Object3dStudio() {
                 </div>
               )}
 
-              <div className="mt-10 flex flex-wrap items-center gap-4">
+              <ImageModelSelect
+                kind="text-to-image"
+                value={model}
+                onChange={setModel}
+                disabled={phase.k === "drawing"}
+                className="mt-10"
+              />
+
+              <div className="mt-6 flex flex-wrap items-center gap-4">
                 <button
                   type="button"
                   disabled={phase.k === "drawing"}
@@ -303,7 +313,19 @@ export function Object3dStudio() {
               <figure className="lg:col-span-6">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={phase.imageUrl} alt={phase.ideas.title} className="aspect-square w-full bg-ink-2 object-contain" />
-                <figcaption className="mt-3 text-xs text-stone">The picture we&apos;ll build the 3D model from.</figcaption>
+                <figcaption className="mt-3 flex items-center justify-between gap-4 text-xs text-stone">
+                  The picture we&apos;ll build the 3D model from.
+                  <a
+                    href={phase.imageUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    download
+                    onClick={onDownload(phase.imageUrl, phase.ideas.title)}
+                    className="flex shrink-0 items-center gap-1.5 text-[13px] text-ivory/80 hover:text-ivory"
+                  >
+                    <Download className="size-3.5" /> Download picture
+                  </a>
+                </figcaption>
               </figure>
               <div className="lg:col-span-6">
                 <p className="font-display text-3xl italic">Is this what you meant?</p>

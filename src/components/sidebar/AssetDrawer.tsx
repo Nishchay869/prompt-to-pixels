@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
-import { Download, ExternalLink, ImageOff, Images, Music, Wand2, X } from "lucide-react";
+import { Download, ExternalLink, ImageOff, Images, Music, Trash2, Wand2, X } from "lucide-react";
 import { ModelViewer } from "@/components/media/ModelViewer";
 import { useStudio } from "@/components/StudioProvider";
 import { useRevision } from "@/lib/chat-store";
 import type { Creation } from "@/lib/types";
+import { onDownload } from "@/lib/download";
 
 type Filter = "all" | "image" | "video" | "audio" | "3d";
 
@@ -36,6 +37,17 @@ export function AssetDrawer() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [drawerOpen, setDrawerOpen]);
+
+  const remove = async (c: Creation) => {
+    if (!confirm("Delete this from My creations?")) return;
+    setItems((list) => list?.filter((x) => x.id !== c.id) ?? null);
+    const res = await fetch(`/api/creations/${encodeURIComponent(c.id)}`, { method: "DELETE" }).catch(() => null);
+    // Put it back if the server couldn't delete it (404 means it's gone anyway).
+    if (!res || (!res.ok && res.status !== 404)) {
+      setItems((list) => (list ? [c, ...list].sort((a, b) => b.created_at.localeCompare(a.created_at)) : list));
+      alert("Couldn't delete that. Try again.");
+    }
+  };
 
   const shown = items?.filter((c) => filter === "all" || c.media_type === filter);
 
@@ -94,7 +106,7 @@ export function AssetDrawer() {
           {shown?.length === 0 && (
             <div className="mt-16 text-center text-sm text-muted">
               <ImageOff className="mx-auto mb-3 size-8 opacity-50" />
-              Nothing here yet. Everything the agent makes for you is saved here.
+              Nothing here yet. Everything you make, in chat or in the studios, is saved here.
             </div>
           )}
           <div className="grid grid-cols-2 gap-3">
@@ -134,14 +146,15 @@ export function AssetDrawer() {
                     {c.media_type}
                   </div>
                 )}
-                <figcaption className="absolute inset-x-0 bottom-0 flex items-center gap-1 bg-gradient-to-t from-black/80 to-transparent p-2 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                <figcaption className="absolute inset-x-0 bottom-0 flex items-center gap-1 bg-gradient-to-t from-black/80 to-transparent p-2 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100">
                   <button
                     onClick={() =>
                       reuse({
                         kind: c.media_type,
                         url: c.url,
                         mimeType: c.mime_type ?? undefined,
-                        falArtifactId: c.fal_artifact_id,
+                        // Studio results aren't fal artifacts: send them by URL.
+                        falArtifactId: c.fal_artifact_id.startsWith("studio-") ? undefined : c.fal_artifact_id,
                         name: c.prompt ?? undefined,
                       })
                     }
@@ -154,19 +167,31 @@ export function AssetDrawer() {
                     target="_blank"
                     rel="noreferrer"
                     download
+                    onClick={onDownload(c.url)}
                     className="rounded-md bg-white/20 p-1.5 text-white hover:bg-white/30"
                     aria-label="Download"
                   >
                     <Download className="size-3" />
                   </a>
-                  <Link
-                    href={`/c/${c.thread_id}`}
-                    onClick={() => setDrawerOpen(false)}
-                    className="rounded-md bg-white/20 p-1.5 text-white hover:bg-white/30"
-                    aria-label="Open chat"
+                  {c.thread_id && (
+                    <Link
+                      href={`/c/${c.thread_id}`}
+                      onClick={() => setDrawerOpen(false)}
+                      className="rounded-md bg-white/20 p-1.5 text-white hover:bg-white/30"
+                      aria-label="Open chat"
+                    >
+                      <ExternalLink className="size-3" />
+                    </Link>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => void remove(c)}
+                    className="rounded-md bg-white/20 p-1.5 text-white hover:bg-red-600/80"
+                    aria-label="Delete"
+                    title="Delete"
                   >
-                    <ExternalLink className="size-3" />
-                  </Link>
+                    <Trash2 className="size-3" />
+                  </button>
                 </figcaption>
               </figure>
             ))}

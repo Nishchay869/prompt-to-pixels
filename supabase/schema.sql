@@ -40,8 +40,9 @@ create index if not exists messages_response_idx
 create table if not exists public.creations (
   id              uuid primary key default gen_random_uuid(),
   guest_id        text not null,
-  thread_id       uuid not null references public.threads (id) on delete cascade,
-  message_id      uuid not null references public.messages (id) on delete cascade,
+  -- Null for studio results (Enhance, Templates, Animate, 3D), which have no chat.
+  thread_id       uuid references public.threads (id) on delete cascade,
+  message_id      uuid references public.messages (id) on delete cascade,
   fal_artifact_id text not null,
   media_type      text not null,
   url             text not null,
@@ -52,6 +53,9 @@ create table if not exists public.creations (
 );
 create index if not exists creations_guest_created_idx
   on public.creations (guest_id, created_at desc);
+-- Migration for databases created before studio results were saved.
+alter table public.creations alter column thread_id drop not null;
+alter table public.creations alter column message_id drop not null;
 
 alter table public.threads   enable row level security;
 alter table public.messages  enable row level security;
