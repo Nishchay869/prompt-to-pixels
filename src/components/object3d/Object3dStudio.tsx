@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import clsx from "clsx";
 import { Menu, RotateCcw } from "lucide-react";
 import { useStudio } from "@/components/StudioProvider";
+import { BackHome } from "@/components/studio/shared";
 import { Spiral } from "@/components/ui/Spiral";
 import type { Object3dIdeas, Object3dStatus } from "@/lib/object3d-types";
 import { TurntableRecorder } from "./TurntableRecorder";
@@ -149,6 +150,8 @@ export function Object3dStudio() {
         <button onClick={() => setSidebarOpen(true)} className="p-1.5 text-stone hover:text-ivory md:hidden" aria-label="Open menu">
           <Menu className="size-5" />
         </button>
+        <BackHome />
+        <span aria-hidden className="h-4 w-px bg-rule" />
         <h1 className="text-sm">3D object video</h1>
         {phase.k !== "idle" && (
           <button onClick={reset} className="ml-auto flex items-center gap-1.5 text-[13px] text-stone hover:text-ivory">

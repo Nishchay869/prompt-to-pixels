@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowDown, Images, Loader2, LogIn, Menu } from "lucide-react";
+import { ArrowDown, ArrowLeft, Images, Loader2, LogIn, Menu } from "lucide-react";
 import { useStudio } from "@/components/StudioProvider";
 import {
   DRAFT,
@@ -238,6 +238,19 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
         >
           <Menu className="size-5" />
         </button>
+        {!empty && (
+          <>
+            <Link
+              href="/"
+              className="group flex shrink-0 items-center gap-1.5 px-1.5 py-1 text-[13px] text-muted transition-colors hover:text-fg"
+            >
+              <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-0.5" />
+              <span className="hidden sm:inline">Home</span>
+              <span className="sr-only sm:hidden">Home</span>
+            </Link>
+            <span aria-hidden className="h-4 w-px shrink-0 bg-border" />
+          </>
+        )}
         <h1 className="min-w-0 flex-1 truncate text-sm font-medium">
           {threadId ? thread.title ?? "" : ""}
           {empty && (

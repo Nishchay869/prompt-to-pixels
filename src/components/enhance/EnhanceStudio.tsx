@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
 import { Download, Menu, MessageSquare, RotateCcw, Wand2 } from "lucide-react";
-import { Dropzone, imageSize } from "@/components/studio/shared";
+import { BackHome, Dropzone, imageSize } from "@/components/studio/shared";
 import { useStudio } from "@/components/StudioProvider";
 import { Spiral } from "@/components/ui/Spiral";
 import { BeforeAfter } from "@/components/landing/BeforeAfter";
@@ -174,6 +174,8 @@ export function EnhanceStudio() {
         >
           <Menu className="size-5" />
         </button>
+        <BackHome />
+        <span aria-hidden className="h-4 w-px bg-rule" />
         <h1 className="text-sm">Enhance</h1>
         {phase.k !== "idle" && phase.k !== "uploading" && (
           <button onClick={reset} className="ml-auto flex items-center gap-1.5 text-[13px] text-stone hover:text-ivory">

@@ -6,7 +6,7 @@ import clsx from "clsx";
 import { Download, Menu, MessageSquare, RotateCcw, Shuffle } from "lucide-react";
 import { useStudio } from "@/components/StudioProvider";
 import { Spiral } from "@/components/ui/Spiral";
-import { Dropzone, imageSize } from "@/components/studio/shared";
+import { BackHome, Dropzone, imageSize } from "@/components/studio/shared";
 import { uploadFile } from "@/lib/upload";
 import type { AnimateIdeas, AnimateStatus, AnimateStyle } from "@/lib/animate-types";
 
@@ -173,6 +173,8 @@ export function AnimateStudio() {
         <button onClick={() => setSidebarOpen(true)} className="p-1.5 text-stone hover:text-ivory md:hidden" aria-label="Open menu">
           <Menu className="size-5" />
         </button>
+        <BackHome />
+        <span aria-hidden className="h-4 w-px bg-rule" />
         <h1 className="text-sm">Photo to video</h1>
         {phase.k !== "idle" && phase.k !== "uploading" && (
           <button onClick={reset} className="ml-auto flex items-center gap-1.5 text-[13px] text-stone hover:text-ivory">

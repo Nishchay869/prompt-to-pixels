@@ -16,7 +16,14 @@ export function TemplateGallery({ variant = "full" }: { variant?: "full" | "prev
   const [open, setOpen] = useState<Template | null>(null);
 
   const list = TEMPLATES.filter((t) => category === "all" || t.category === category);
-  const shown = variant === "preview" ? list.slice(0, 8) : list;
+  // The preview shows variety: one template from each category first.
+  const shown =
+    variant === "preview"
+      ? (category === "all"
+          ? CATEGORIES.map((c) => TEMPLATES.find((t) => t.category === c.id)).filter((t): t is Template => Boolean(t))
+          : list
+        ).slice(0, 8)
+      : list;
   const blurb = CATEGORIES.find((c) => c.id === category)?.blurb ?? "Pick a look. Add your photo. Get it in that style.";
 
   return (
@@ -42,7 +49,7 @@ export function TemplateGallery({ variant = "full" }: { variant?: "full" | "prev
       <div role="tabpanel" className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 xl:grid-cols-4">
         {shown.map((t) => (
           <button key={t.id} type="button" onClick={() => setOpen(t)} className="group text-left">
-            <Photo src={templateImage(t)} hint={`Example for “${t.title}”`} alt={`${t.title} example`} zoom className="aspect-[4/5]" />
+            <Photo src={templateImage(t)} hint={`Example for “${t.title}”`} alt={`${t.title} example`} zoom className="aspect-[2/3]" />
             <span className="mt-3 flex items-baseline justify-between gap-2 border-t border-rule pt-2">
               <span className="font-display text-lg leading-tight italic">{t.title}</span>
               <span className="shrink-0 text-[10px] tracking-[0.15em] text-stone uppercase">

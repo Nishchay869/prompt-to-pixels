@@ -2,6 +2,7 @@
 
 import { Menu } from "lucide-react";
 import { useStudio } from "@/components/StudioProvider";
+import { BackHome } from "@/components/studio/shared";
 import { TemplateGallery } from "./TemplateGallery";
 import { TEMPLATES, CATEGORIES } from "./data";
 
@@ -14,6 +15,8 @@ export function TemplatesPage() {
         <button onClick={() => setSidebarOpen(true)} className="p-1.5 text-stone hover:text-ivory md:hidden" aria-label="Open menu">
           <Menu className="size-5" />
         </button>
+        <BackHome />
+        <span aria-hidden className="h-4 w-px bg-rule" />
         <h1 className="text-sm">Templates</h1>
       </header>
       <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">

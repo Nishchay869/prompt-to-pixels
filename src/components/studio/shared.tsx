@@ -2,9 +2,26 @@
 
 import { useState } from "react";
 import clsx from "clsx";
-import { ImageUp } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, ImageUp } from "lucide-react";
 
-/** Shared pieces of the Enhance and Animate studios. */
+/** Shared pieces of the studio pages (Enhance, Animate, 3D, Templates). */
+
+/** "← Home" link for page headers. */
+export function BackHome({ className }: { className?: string }) {
+  return (
+    <Link
+      href="/"
+      className={clsx(
+        "group flex items-center gap-1.5 px-1.5 py-1 text-[13px] text-stone transition-colors hover:text-ivory",
+        className,
+      )}
+    >
+      <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-0.5" />
+      Home
+    </Link>
+  );
+}
 
 export function Dropzone({
   onFile,

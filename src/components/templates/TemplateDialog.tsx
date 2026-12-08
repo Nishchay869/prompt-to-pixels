@@ -148,7 +148,7 @@ export function TemplateDialog({ template, onClose }: { template: Template; onCl
                 label="your photo"
               />
             ) : phase.k === "pick" ? (
-              <Photo src={templateImage(template)} hint={`Example for “${template.title}”`} alt={`${template.title} example`} className="aspect-[4/5]" />
+              <Photo src={templateImage(template)} hint={`Example for “${template.title}”`} alt={`${template.title} example`} className="aspect-[2/3]" />
             ) : (
               <div className="relative overflow-hidden bg-ink-2" style={{ aspectRatio: phase.k === "uploading" ? "4 / 5" : `${phase.src.width} / ${phase.src.height}` }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -161,7 +161,7 @@ export function TemplateDialog({ template, onClose }: { template: Template; onCl
                 {phase.k === "running" && <Progress startedAt={phase.startedAt} upscale={upscale} />}
                 {phase.k === "ready" && (
                   <div className="absolute right-3 bottom-3 w-20 border border-ivory/60 shadow-lg">
-                    <Photo src={templateImage(template)} hint="" alt="" className="aspect-[4/5]" />
+                    <Photo src={templateImage(template)} hint="" alt="" className="aspect-[2/3]" />
                   </div>
                 )}
               </div>

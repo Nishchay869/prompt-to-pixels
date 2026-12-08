@@ -3,7 +3,7 @@
  * recreates that look on the user's own photo.
  *
  * TO ADD OR CHANGE A TEMPLATE: put the example image in
- *   public/templates/<category>/<id>.jpg   (portrait 4:5 works best)
+ *   public/templates/<category>/<id>.jpg   (portrait, 2:3 works best)
  * and add/edit its entry below. Until the image exists, the card shows an
  * empty frame naming the file to add.
  *
@@ -46,59 +46,54 @@ const KEEP_FACE = "Keep the person's face, identity, skin tone and expression ex
 
 export const TEMPLATES: Template[] = [
   // Posters
-  { id: "movie-poster", category: "poster", title: "Movie poster", bestWith: "A clear photo of one person", prompt: `Turn this photo into a dramatic Hollywood movie poster: cinematic lighting, dark moody background with atmospheric haze, the person as the hero in the centre, a bold film title area at the top and credits block at the bottom. ${KEEP_FACE}` },
-  { id: "magazine-cover", category: "poster", title: "Magazine cover", bestWith: "A waist-up or full photo", prompt: `Turn this photo into a glossy fashion magazine cover: clean studio background, professional retouching, large masthead at the top, small cover lines on the sides, high-end print look. ${KEEP_FACE}` },
-  { id: "concert-poster", category: "poster", title: "Concert poster", bestWith: "A photo with some movement or attitude", prompt: `Turn this photo into a bold concert poster: high-contrast duotone colours, halftone texture, gig-poster typography area, energetic graphic shapes behind the person. ${KEEP_FACE}` },
+  { id: "movie-poster", category: "poster", title: "Movie poster", bestWith: "A clear photo of one person", prompt: `Turn this photo into a dark, epic movie poster: the person as the lead, large and dramatic at the top, a burning city skyline at dusk below, teal-and-amber cinematic grade, a big bold title in silver capitals near the bottom and a small credits block underneath. ${KEEP_FACE}` },
+  { id: "magazine-cover", category: "poster", title: "Magazine cover", bestWith: "A full-length outfit photo", prompt: `Turn this photo into a fashion magazine cover: huge "FASHION" masthead behind the person's head, muted near-monochrome tones, the person seated confidently, small cover lines down the left and right sides, a barcode in the corner, glossy print look. Keep the outfit the same. ${KEEP_FACE}` },
+  { id: "concert-poster", category: "poster", title: "Concert poster", bestWith: "A photo of you performing or with an instrument", prompt: `Turn this photo into a live-music event poster: dark charcoal background with large faded "MUSIC" letters, gold script "Live Music" headline, the person in the centre, the date on the left and the time on the right in bold white type, the performer's name in gold at the bottom, venue details in small text. ${KEEP_FACE}` },
 
   // Selfie aesthetic
-  { id: "soft-glow", category: "selfie", title: "Soft glow", bestWith: "A close-up selfie", prompt: `Give this selfie a soft dreamy aesthetic: warm golden glow, gentle skin smoothing that keeps natural texture, pastel tones, light bloom and a slightly hazy background. ${KEEP_FACE}` },
-  { id: "moody-night", category: "selfie", title: "Moody night", bestWith: "A selfie in low light", prompt: `Edit this selfie with a moody night aesthetic: deep blue and teal shadows, soft neon pink rim light, gentle film grain, background lights turned into soft bokeh. ${KEEP_FACE}` },
-  { id: "clean-girl", category: "selfie", title: "Clean & bright", bestWith: "A natural-light selfie", prompt: `Make this selfie clean and bright: airy white-balanced light, fresh glowing skin, soft neutral tones, tidy background, minimal and natural. ${KEEP_FACE}` },
+  { id: "soft-glow", category: "selfie", title: "Soft glam", bestWith: "A close-up selfie", prompt: `Give this selfie a soft glam look: warm golden light, glowing dewy skin that keeps natural texture, glossy lips, soft brown tones, the background melted into warm bokeh. ${KEEP_FACE}` },
+  { id: "moody-night", category: "selfie", title: "Moody night", bestWith: "A half-body photo", prompt: `Relight this photo as a moody night portrait: near-black background, warm amber light from behind making the hair glow at the edges, soft shadows on the face, rich deep tones. ${KEEP_FACE}` },
+  { id: "clean-bright", category: "selfie", title: "Clean & bright", bestWith: "A natural-light selfie", prompt: `Make this a clean, bright portrait: soft daylight from a window with gentle leaf shadows on a pale wall, airy neutral tones, fresh natural skin, calm and minimal. ${KEEP_FACE}` },
 
   // Portraits
-  { id: "studio-headshot", category: "portrait", title: "Studio headshot", bestWith: "A front-facing photo", prompt: `Turn this into a professional studio headshot: neutral grey backdrop, soft key light with gentle fill, sharp focus on the eyes, tidy hair, business-casual look. ${KEEP_FACE}` },
-  { id: "rembrandt", category: "portrait", title: "Dramatic portrait", bestWith: "A three-quarter face photo", prompt: `Relight this photo as a dramatic portrait: single soft light from the side with a classic Rembrandt triangle on the cheek, deep dark background, rich contrast. ${KEEP_FACE}` },
+  { id: "top-down", category: "portrait", title: "Top-down studio", bestWith: "A full-length outfit photo", prompt: `Turn this into a playful top-down studio fashion shot: camera looking straight down from above with a wide-angle lens, the person looking up at the camera, seamless white floor, crisp soft light, bold clean colours. Keep the outfit the same. ${KEEP_FACE}` },
+  { id: "dramatic-light", category: "portrait", title: "Dramatic studio light", bestWith: "A seated or standing photo", prompt: `Relight this as a dramatic studio portrait: the person seated on a stool in a dark studio, a tall glowing vertical light tube beside them, warm orange smoke and haze around them, deep shadows, cinematic contrast. ${KEEP_FACE}` },
 
   // Film & vintage
-  { id: "90s-film", category: "film", title: "90s film camera", bestWith: "Any casual photo", prompt: `Make this photo look shot on a 90s point-and-shoot film camera: direct flash, warm faded colours, visible film grain, slight vignette, orange date stamp in the corner. ${KEEP_FACE}` },
-  { id: "polaroid", category: "film", title: "Polaroid", bestWith: "Any photo", prompt: `Turn this photo into an instant Polaroid: soft washed-out colours, slight colour shift, gentle blur at the edges, inside a white Polaroid frame with a thicker bottom border. ${KEEP_FACE}` },
-  { id: "70s-retro", category: "film", title: "70s retro", bestWith: "An outdoor photo", prompt: `Give this photo a 1970s retro look: warm brown and mustard tones, soft contrast, light film grain, sun flare, slightly faded blacks. ${KEEP_FACE}` },
+  { id: "90s-film", category: "film", title: "90s film camera", bestWith: "An outdoor photo", prompt: `Make this look shot on 90s film on a sunny day: warm golden sunlight, slightly faded colours, visible film grain, soft halation around highlights, flowers and greenery around the person, nostalgic and candid. ${KEEP_FACE}` },
+  { id: "polaroid", category: "film", title: "Polaroid", bestWith: "A photo of you, or you with someone", prompt: `Turn this into an instant Polaroid photo: soft washed-out warm colours, gentle blur, slightly faded blacks, inside a cream Polaroid frame with a thicker bottom border, laid on a plain surface. ${KEEP_FACE}` },
+  { id: "retro-collage", category: "film", title: "Retro collage", bestWith: "A full-length photo", prompt: `Make a 70s–80s retro collage: the person cut out in the centre, surrounded by vintage motel signs, old music posters, cassette tapes, a boombox, polaroids and magazine scraps, warm faded film tones and grain. ${KEEP_FACE}` },
 
   // Anime & cartoon
-  { id: "anime", category: "anime", title: "Anime character", bestWith: "A clear photo of one person", prompt: "Redraw this photo as a high-quality Japanese anime illustration: clean line art, cel shading, expressive eyes, soft sky background. Keep the same pose, hairstyle, clothes and recognisable features." },
-  { id: "3d-cartoon", category: "anime", title: "3D cartoon", bestWith: "A face or half-body photo", prompt: "Turn this person into a cute 3D animated-movie character: soft rounded features, big expressive eyes, glossy stylised textures, warm studio lighting. Keep the same hairstyle, clothes and recognisable features." },
-  { id: "comic", category: "anime", title: "Comic book", bestWith: "A photo with a strong pose", prompt: "Redraw this photo as a comic-book panel: bold ink outlines, halftone dots, flat vivid colours, dynamic action lines in the background. Keep the same pose and recognisable features." },
+  { id: "3d-cartoon", category: "anime", title: "3D cartoon", bestWith: "A face or half-body photo", prompt: "Turn this person into a cute 3D animated-movie character: big expressive eyes, soft rounded features, messy stylised hair, smooth matte skin, cosy clothes in the same colours, plain warm beige background, soft studio light. Keep the same hairstyle, clothes and recognisable features." },
 
   // Fashion editorial
-  { id: "editorial-studio", category: "fashion", title: "Studio editorial", bestWith: "A full-length outfit photo", prompt: `Turn this into a high-fashion studio editorial: seamless warm-grey backdrop, soft directional light, elegant pose kept as is, crisp fabric detail, magazine retouching. Keep the outfit exactly the same. ${KEEP_FACE}` },
-  { id: "street-style", category: "fashion", title: "Street style", bestWith: "An outfit photo", prompt: `Place this person in a European city street-style shot: shallow depth of field, golden-hour light, cobblestones and café fronts softly blurred behind. Keep the outfit exactly the same. ${KEEP_FACE}` },
+  { id: "motion-studio", category: "fashion", title: "Motion-blur studio", bestWith: "A full-length outfit photo", prompt: `Turn this into a black-and-white fashion editorial: the person seated still and sharp in the centre of a seamless studio, with ghostly motion-blurred copies of them moving around, soft grey tones, gallery-print look. Keep the outfit the same. ${KEEP_FACE}` },
+  { id: "street-style", category: "fashion", title: "Street style", bestWith: "An outfit photo", prompt: `Make this a city street-style shot: the person walking mid-stride on a stone pavement past shop windows, soft overcast daylight, shallow depth of field, natural candid feel. Keep the outfit exactly the same. ${KEEP_FACE}` },
 
   // Cinematic
-  { id: "film-still", category: "cinematic", title: "Film still", bestWith: "Any photo of a person", prompt: `Make this photo look like a still from a modern film: anamorphic widescreen crop, teal-and-orange colour grade, soft haze, cinematic depth of field. ${KEEP_FACE}` },
-  { id: "rain-neon", category: "cinematic", title: "Rainy neon city", bestWith: "A night or indoor photo", prompt: `Put this person in a rainy neon-lit city at night: wet reflective streets, pink and cyan signs, light rain, cinematic moody lighting on the face. ${KEEP_FACE}` },
+  { id: "storyboard", category: "cinematic", title: "Film storyboard", bestWith: "A photo of one person", prompt: `Turn this into a four-frame cinematic sequence stacked vertically: a wide shot of the person in a misty golden forest, a medium shot, an extreme close-up of the eyes in sunlight, and a close-up of the face, all with warm golden film grading and haze. ${KEEP_FACE}` },
+  { id: "rain-neon", category: "cinematic", title: "Rainy neon city", bestWith: "A full-length photo", prompt: `Put this person walking down a rainy city street at night: wet reflective pavement, glowing neon shop signs, soft rain, cool blue shadows with pink and amber highlights, cinematic mood. ${KEEP_FACE}` },
 
   // Black & white
-  { id: "bw-classic", category: "bw", title: "Classic black & white", bestWith: "Any portrait", prompt: `Convert this photo to a rich classic black-and-white portrait: deep blacks, bright clean highlights, fine grain, timeless darkroom look. ${KEEP_FACE}` },
-  { id: "bw-noir", category: "bw", title: "Film noir", bestWith: "A dramatic portrait", prompt: `Turn this into a 1940s film-noir shot: hard light through window blinds casting striped shadows, high contrast black and white, smoky atmosphere. ${KEEP_FACE}` },
+  { id: "mono-collage", category: "bw", title: "Monochrome collage", bestWith: "A half-body photo", prompt: `Turn this into a black-and-white editorial collage: high-contrast monochrome portrait cut out on white, with grey halftone blocks, a large faint letter and torn-paper shapes layered behind, magazine art-direction feel. ${KEEP_FACE}` },
 
   // Festive
-  { id: "birthday", category: "festive", title: "Birthday", bestWith: "A happy photo", prompt: `Make this a birthday photo: pastel balloons, warm fairy lights and confetti in the background, cheerful soft lighting, room at the top for a "Happy Birthday" message. ${KEEP_FACE}` },
-  { id: "diwali", category: "festive", title: "Diwali", bestWith: "A photo in traditional clothes", prompt: `Make this a Diwali photo: warm glow of diyas and fairy lights, marigold decorations, soft golden bokeh, festive rich colours. ${KEEP_FACE}` },
-  { id: "christmas", category: "festive", title: "Christmas", bestWith: "Any cosy photo", prompt: `Make this a cosy Christmas photo: decorated tree and warm string lights softly blurred behind, gentle snowfall outside a window, warm red and gold tones. ${KEEP_FACE}` },
+  { id: "birthday", category: "festive", title: "Birthday collage", bestWith: "A happy photo of you", prompt: `Make a birthday collage: the person cut out with a thick white sticker outline in front, soft faded photos of happy memories in the background, pastel tones, and an elegant "Happy Birthday" script title at the bottom. ${KEEP_FACE}` },
+  { id: "diwali", category: "festive", title: "Diwali night", bestWith: "A photo of you or a couple in traditional clothes", prompt: `Make this a Diwali night photo: holding lit sparklers, warm golden glow on the faces, colourful string lights and glowing lamp posts behind, festive night sky. Keep the clothes the same. ${KEEP_FACE}` },
 
   // Travel
-  { id: "paris", category: "travel", title: "Paris", bestWith: "A full or half-body photo", prompt: `Place this person in Paris with the Eiffel Tower behind them at golden hour, natural matching light and shadows, realistic travel photo. ${KEEP_FACE}` },
-  { id: "beach", category: "travel", title: "Tropical beach", bestWith: "A summer photo", prompt: `Place this person on a tropical beach at sunset: turquoise water, palm trees, warm sunlight matching on the skin, realistic holiday photo. ${KEEP_FACE}` },
-  { id: "mountains", category: "travel", title: "Mountains", bestWith: "An outdoor photo", prompt: `Place this person on a mountain viewpoint above the clouds at sunrise, wind in the hair, realistic light matching the scene. ${KEEP_FACE}` },
+  { id: "swiss-alps", category: "travel", title: "Swiss Alps", bestWith: "A full-length photo", prompt: `Place this person on a wooden fence in a green Swiss Alpine valley: tall cliffs with a waterfall, a small village with a church, misty mountain clouds, soft summer daylight that matches on the person. ${KEEP_FACE}` },
+  { id: "paris", category: "travel", title: "Paris", bestWith: "A half-body photo", prompt: `Place this person in Paris right under the Eiffel Tower, looking up at the camera, overcast soft daylight, realistic travel photo with natural shadows. ${KEEP_FACE}` },
+  { id: "beach-sunset", category: "travel", title: "Beach sunset set", bestWith: "A full-length photo", prompt: `Make a 2×2 grid of four beach photos of this person at sunset: different relaxed poses on the sand by the sea, orange and pink sky, warm golden light on the skin, holiday-photo feel. Keep the outfit the same in all four. ${KEEP_FACE}` },
 
   // Product
-  { id: "product-studio", category: "product", title: "Clean studio", bestWith: "A photo of one product", prompt: "Place this product on a seamless white studio background with a soft natural shadow, even professional lighting and true colours. Keep the product, its shape, label and logo exactly the same." },
-  { id: "product-lifestyle", category: "product", title: "Lifestyle scene", bestWith: "A photo of one product", prompt: "Place this product in a warm lifestyle scene on a marble countertop with soft morning window light and a few tasteful props. Keep the product, its label and logo exactly the same." },
+  { id: "beauty-ad", category: "product", title: "Beauty ad", bestWith: "A photo of your product", prompt: "Make a beauty campaign photo: an elegant model holding this product near her face, warm sunlight with soft window shadows on a pale wall, glowing skin, premium skincare-ad look. Keep the product, its shape, colour, label and logo exactly the same." },
+  { id: "creator-desk", category: "product", title: "Creator desk", bestWith: "A photo of your product", prompt: "Place this product in a bright creator setup: on a wooden vanity desk with other skincare items, a phone on a tripod filming, morning window light, a person in the background applying it, lifestyle-vlog feel. Keep the product, its label and logo exactly the same." },
 
   // Art styles
-  { id: "oil-painting", category: "art", title: "Oil painting", bestWith: "Any portrait", prompt: "Repaint this photo as a classical oil painting: visible brush strokes, rich warm colours, soft Renaissance lighting, canvas texture. Keep the person's features recognisable." },
-  { id: "pencil-sketch", category: "art", title: "Pencil sketch", bestWith: "A clear portrait", prompt: "Redraw this photo as a detailed graphite pencil sketch on textured paper: fine hatching, soft shading, a few loose construction lines. Keep the person's features recognisable." },
-  { id: "pop-art", category: "art", title: "Pop art", bestWith: "A face photo", prompt: "Turn this photo into bold pop art: flat bright colours, thick black outlines, Ben-Day dots, a single colourful background. Keep the person's features recognisable." },
+  { id: "pencil-sketch", category: "art", title: "Pencil portrait", bestWith: "A clear face photo", prompt: "Redraw this photo as a hyper-realistic graphite pencil portrait on white paper: fine detailed hair strands, soft shading on the skin, strong contrast in the eyes, a small artist signature in the corner. Keep the person's features recognisable." },
+  { id: "geometric-pop", category: "art", title: "Geometric pop art", bestWith: "A face photo", prompt: "Turn this face into geometric pop art: low-poly faceted shapes made of bold flat colours (red, orange, green, teal), sharp angles following the face, on a bright yellow background. Keep the person's features recognisable." },
 ];
 
 export const templateImage = (t: Template) => `/templates/${t.category}/${t.id}.jpg`;
