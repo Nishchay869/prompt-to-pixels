@@ -248,7 +248,7 @@ export function LoginView() {
 
           <p className="mt-7 text-center text-sm text-muted">
             {mode === "login" ? (
-              <>New to GoStudio? <button onClick={() => switchMode("signup")} className="font-medium text-fg hover:underline">Create an account</button></>
+              <>New to Prompt to Pixel? <button onClick={() => switchMode("signup")} className="font-medium text-fg hover:underline">Create an account</button></>
             ) : (
               <>Already have an account? <button onClick={() => switchMode("login")} className="font-medium text-fg hover:underline">Log in</button></>
             )}

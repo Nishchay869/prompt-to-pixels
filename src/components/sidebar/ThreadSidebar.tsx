@@ -5,7 +5,11 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
 import {
+  Box,
+  LayoutGrid,
+  Clapperboard,
   Images,
+  Wand2,
   LogIn,
   LogOut,
   MessageSquare,
@@ -119,9 +123,13 @@ export function ThreadSidebar() {
       >
         {/* Header: logo + search + collapse */}
         <div className={clsx("flex items-center pt-4 pb-3", rail ? "flex-col gap-3 px-2" : "justify-between px-3")}>
-          <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight" aria-label="GoStudio home">
+          <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight" aria-label="Prompt to Pixel home">
             <Logo />
-            {!rail && <span className="font-display text-lg font-normal tracking-normal">GoStudio</span>}
+            {!rail && (
+              <span className="font-display text-lg font-normal tracking-normal whitespace-nowrap">
+                Prompt to <em className="italic">Pixel</em>
+              </span>
+            )}
           </Link>
           <div className={clsx("flex items-center", rail ? "flex-col gap-1" : "gap-0.5")}>
             {!rail && (
@@ -167,6 +175,58 @@ export function ThreadSidebar() {
             <Images className="size-4" />
             {!rail && "My creations"}
           </button>
+          <Link
+            href="/templates"
+            title="Templates"
+            aria-current={pathname === "/templates" ? "page" : undefined}
+            className={clsx(
+              "flex items-center gap-2 rounded-xl text-sm hover:bg-panel-2 hover:text-fg",
+              pathname === "/templates" ? "bg-panel-2 text-fg" : "text-muted",
+              rail ? "size-10 justify-center" : "w-full px-3 py-2",
+            )}
+          >
+            <LayoutGrid className="size-4" />
+            {!rail && "Templates"}
+          </Link>
+          <Link
+            href="/enhance"
+            title="Enhance a photo"
+            aria-current={pathname === "/enhance" ? "page" : undefined}
+            className={clsx(
+              "flex items-center gap-2 rounded-xl text-sm hover:bg-panel-2 hover:text-fg",
+              pathname === "/enhance" ? "bg-panel-2 text-fg" : "text-muted",
+              rail ? "size-10 justify-center" : "w-full px-3 py-2",
+            )}
+          >
+            <Wand2 className="size-4" />
+            {!rail && "Enhance a photo"}
+          </Link>
+          <Link
+            href="/animate"
+            title="Photo to video"
+            aria-current={pathname === "/animate" ? "page" : undefined}
+            className={clsx(
+              "flex items-center gap-2 rounded-xl text-sm hover:bg-panel-2 hover:text-fg",
+              pathname === "/animate" ? "bg-panel-2 text-fg" : "text-muted",
+              rail ? "size-10 justify-center" : "w-full px-3 py-2",
+            )}
+          >
+            <Clapperboard className="size-4" />
+            {!rail && "Photo to video"}
+          </Link>
+          <Link
+            href="/3d"
+            title="3D object video"
+            aria-current={pathname === "/3d" ? "page" : undefined}
+            className={clsx(
+              "flex items-center gap-2 rounded-xl text-sm hover:bg-panel-2 hover:text-fg",
+              pathname === "/3d" ? "bg-panel-2 text-fg" : "text-muted",
+              rail ? "size-10 justify-center" : "w-full px-3 py-2",
+            )}
+          >
+            <Box className="size-4" />
+            {!rail && "3D object video"}
+          </Link>
           {rail && (
             <button
               onClick={() => setSkillsOpen(true)}
@@ -372,19 +432,12 @@ function IconButton({
   );
 }
 
-/** GoStudio mark: an aperture-like "G" built from two arcs. */
+/** Prompt to Pixel mark: a serif "P" with one clay pixel. */
 function Logo() {
   return (
-    <span className="grid size-8 place-items-center bg-fg">
-      <svg viewBox="0 0 24 24" className="size-4.5 text-bg" fill="none" aria-hidden>
-        <path
-          d="M18 8.5A7 7 0 1 0 19 13h-6.5"
-          stroke="currentColor"
-          strokeWidth="2.6"
-          strokeLinecap="round"
-        />
-        <circle cx="12" cy="12" r="1.8" fill="currentColor" />
-      </svg>
+    <span aria-hidden className="relative grid size-8 place-items-center bg-fg font-display text-xl leading-none text-bg">
+      P
+      <span className="absolute right-1 bottom-1 size-1.5 bg-clay" />
     </span>
   );
 }

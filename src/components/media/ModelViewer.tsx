@@ -11,6 +11,9 @@ type ModelViewerAttrs = DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLEleme
   "shadow-intensity"?: string;
   exposure?: string;
   "environment-image"?: string;
+  "camera-orbit"?: string;
+  "interaction-prompt"?: "auto" | "none";
+  ref?: React.Ref<HTMLElement> | ((el: HTMLElement | null) => void);
 };
 
 declare module "react" {

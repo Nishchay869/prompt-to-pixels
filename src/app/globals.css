@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* GoStudio "aurora" palette: deep ink canvas, violet→cyan accent.
+/* Prompt to Pixel "aurora" palette: deep ink canvas, violet→cyan accent.
    Dark-first so generated media reads like it does in an editing suite. */
 :root {
   color-scheme: dark;
@@ -230,6 +230,31 @@ input:-webkit-autofill:focus {
 .reveal[data-shown="true"] {
   opacity: 1;
 }
+/* Enhance studio: a soft light band sweeping over the photo while it's read. */
+@keyframes enhance-scan {
+  from { top: -6rem; }
+  to { top: 100%; }
+}
+.enhance-scan {
+  background: linear-gradient(to bottom, transparent, rgb(239 233 223 / 0.18), transparent);
+  border-bottom: 1px solid rgb(239 233 223 / 0.5);
+  animation: enhance-scan 2.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+/* Landing "photo to video" preview: a looping slow push-in and a timeline. */
+@keyframes animate-drift {
+  0% { scale: 1; translate: 0 0; }
+  100% { scale: 1.12; translate: 0 -2%; }
+}
+.animate-drift {
+  animation: animate-drift 5s ease-in-out infinite alternate;
+}
+@keyframes animate-timeline {
+  from { width: 0; }
+  to { width: 100%; }
+}
+.animate-timeline {
+  animation: animate-timeline 5s linear infinite;
+}
 /* Slow, barely-there zoom on the hero photograph. */
 @keyframes hero-drift {
   from { scale: 1.08; }
@@ -255,5 +280,5 @@ input:-webkit-autofill:focus {
 }
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transition: none; }
-  .step-progress, .faq[open] .faq-body, .hero-drift { animation: none; }
+  .step-progress, .faq[open] .faq-body, .hero-drift, .enhance-scan, .animate-drift, .animate-timeline { animation: none; }
 }

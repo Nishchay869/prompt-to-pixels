@@ -298,8 +298,8 @@ function stripOwner(k: Skill & { guest_id: string }): Skill {
 
 function memoryRepo(): Repo {
   // Survive Next.js dev hot reloads.
-  const g = globalThis as unknown as { __gostudioMem?: MemoryState };
-  const s = (g.__gostudioMem ??= {
+  const g = globalThis as unknown as { __promptToPixelMem?: MemoryState };
+  const s = (g.__promptToPixelMem ??= {
     threads: new Map(),
     messages: new Map(),
     creations: new Map(),
@@ -469,7 +469,7 @@ export function db(): Repo {
   } else {
     if (process.env.NODE_ENV === "production") {
       console.warn(
-        "[gostudio] SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY missing: using in-memory store (data will not persist).",
+        "[prompt-to-pixel] SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY missing: using in-memory store (data will not persist).",
       );
     }
     repo = memoryRepo();

@@ -1,0 +1,74 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import clsx from "clsx";
+import { Photo } from "@/components/landing/primitives";
+import { CATEGORIES, TEMPLATES, templateImage, type Template } from "./data";
+import { TemplateDialog } from "./TemplateDialog";
+
+/**
+ * Category tabs + a grid of templates. "full" shows everything (the
+ * /templates page); "preview" shows a few with a link to the full page.
+ */
+export function TemplateGallery({ variant = "full" }: { variant?: "full" | "preview" }) {
+  const [category, setCategory] = useState<string>("all");
+  const [open, setOpen] = useState<Template | null>(null);
+
+  const list = TEMPLATES.filter((t) => category === "all" || t.category === category);
+  const shown = variant === "preview" ? list.slice(0, 8) : list;
+  const blurb = CATEGORIES.find((c) => c.id === category)?.blurb ?? "Pick a look. Add your photo. Get it in that style.";
+
+  return (
+    <div>
+      <div role="tablist" aria-label="Template categories" className="no-scrollbar -mx-1 flex gap-5 overflow-x-auto border-b border-rule px-1">
+        {[{ id: "all", label: "All" }, ...CATEGORIES].map((c) => (
+          <button
+            key={c.id}
+            role="tab"
+            aria-selected={category === c.id}
+            onClick={() => setCategory(c.id)}
+            className={clsx(
+              "-mb-px shrink-0 border-b py-3 text-[13px] whitespace-nowrap transition-colors",
+              category === c.id ? "border-ivory text-ivory" : "border-transparent text-stone hover:text-ivory",
+            )}
+          >
+            {c.label}
+          </button>
+        ))}
+      </div>
+      <p className="mt-4 text-sm text-stone">{blurb}</p>
+
+      <div role="tabpanel" className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 xl:grid-cols-4">
+        {shown.map((t) => (
+          <button key={t.id} type="button" onClick={() => setOpen(t)} className="group text-left">
+            <Photo src={templateImage(t)} hint={`Example for “${t.title}”`} alt={`${t.title} example`} zoom className="aspect-[4/5]" />
+            <span className="mt-3 flex items-baseline justify-between gap-2 border-t border-rule pt-2">
+              <span className="font-display text-lg leading-tight italic">{t.title}</span>
+              <span className="shrink-0 text-[10px] tracking-[0.15em] text-stone uppercase">
+                {CATEGORIES.find((c) => c.id === t.category)?.label}
+              </span>
+            </span>
+            <span className="mt-1 flex items-center gap-1.5 text-xs text-stone transition-colors group-hover:text-ivory">
+              Use this look <span aria-hidden className="transition-transform group-hover:translate-x-0.5">→</span>
+            </span>
+          </button>
+        ))}
+      </div>
+
+      {variant === "preview" && (
+        <div className="mt-12">
+          <Link
+            href="/templates"
+            className="group inline-flex items-center gap-3 border border-ivory/40 px-6 py-3.5 text-[13px] tracking-[0.08em] uppercase hover:border-ivory"
+          >
+            See all {TEMPLATES.length} templates
+            <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
+          </Link>
+        </div>
+      )}
+
+      {open && <TemplateDialog template={open} onClose={() => setOpen(null)} />}
+    </div>
+  );
+}

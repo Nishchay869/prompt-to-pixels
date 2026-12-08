@@ -1,4 +1,4 @@
-# GoStudio Agent
+# Prompt to Pixel
 
 **A chat-first creative studio built on the fal Agent SDK.** Describe what you want, and an agent creates or edits images, video, audio and 3D for you. It asks when something's unclear, lets you edit its plan before it spends money, and shows what every run costs.
 
@@ -122,7 +122,7 @@ scripts/record-demo.mjs   scripted demo recording
 ## Recording the demo
 
 ```bash
-BASE_URL=http://localhost:3000 npm run demo:record   # → demo/gostudio-demo.webm (~2 min)
+BASE_URL=http://localhost:3000 npm run demo:record   # → demo/prompt-to-pixel-demo.webm (~2 min)
 ```
 
 The script drives the real UI with on-screen captions. Run it against the mock agent, or against a deployment with a real fal key for real media (`DEMO_MOCK=0` hides the placeholder note). `DEMO_PACE` changes the speed, and `DEMO_CHROME_PATH` picks a Chrome build. The video is git-ignored; share it via YouTube, Loom or Drive.

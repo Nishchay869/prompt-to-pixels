@@ -16,7 +16,7 @@ import { chromium } from "@playwright/test";
 
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:3000";
 const OUT_DIR = path.resolve("demo");
-const OUT = path.join(OUT_DIR, "gostudio-demo.webm");
+const OUT = path.join(OUT_DIR, "prompt-to-pixel-demo.webm");
 const MOCK = process.env.DEMO_MOCK !== "0"; // caption note about placeholder media
 const W = 1440;
 const H = 900;
@@ -79,7 +79,7 @@ async function main() {
   await page.getByRole("heading", { name: /Say it once/ }).waitFor();
   await caption(
     page,
-    "GoStudio Agent: a chat-first creative studio on the fal Agent SDK",
+    "Prompt to Pixel: a chat-first creative studio on the fal Agent SDK",
     MOCK ? "Recorded with the built-in mock agent, so the media are placeholders" : "",
   );
   await pause(5000);

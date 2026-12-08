@@ -4,7 +4,7 @@ import { Loader2 } from "lucide-react";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { LoginView } from "@/components/auth/LoginView";
 
-export const metadata: Metadata = { title: "Log in · GoStudio" };
+export const metadata: Metadata = { title: "Log in · Prompt to Pixel" };
 
 export default function LoginPage() {
   return (

@@ -19,7 +19,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
 function HeroPanel() {
   return (
     <section
-      aria-label="GoStudio"
+      aria-label="Prompt to Pixel"
       className="relative m-3 flex h-[42dvh] min-h-[300px] flex-col overflow-hidden rounded-[28px] lg:sticky lg:top-3 lg:h-[calc(100dvh-1.5rem)]"
       style={{
         background:
@@ -30,13 +30,13 @@ function HeroPanel() {
 
       {/* Logo */}
       <Link href="/" className="relative z-10 flex items-center gap-2 p-6 font-semibold tracking-tight text-white">
-        <span className="bg-aurora grid size-8 place-items-center rounded-[10px] shadow-lg shadow-black/30">
-          <svg viewBox="0 0 24 24" className="size-4.5 text-[#0a0a10]" fill="none" aria-hidden>
-            <path d="M18 8.5A7 7 0 1 0 19 13h-6.5" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-            <circle cx="12" cy="12" r="1.8" fill="currentColor" />
-          </svg>
+        <span aria-hidden className="relative grid size-8 place-items-center bg-fg font-display text-xl leading-none font-normal text-bg">
+          P
+          <span className="absolute right-1 bottom-1 size-1.5 bg-clay" />
         </span>
-        GoStudio
+        <span className="font-display text-lg font-normal">
+          Prompt to <em className="italic">Pixel</em>
+        </span>
       </Link>
 
       {/* Illustration: a fan of "generated" frames orbiting a prompt bubble */}

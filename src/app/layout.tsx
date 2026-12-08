@@ -14,7 +14,7 @@ const bodoni = Bodoni_Moda({
 });
 
 export const metadata: Metadata = {
-  title: "P2P Agent: create images & videos by chatting",
+  title: "Prompt to Pixel: create images & videos by chatting",
   description:
     "Describe what you want and a creative agent makes or edits images and videos for you.",
 };

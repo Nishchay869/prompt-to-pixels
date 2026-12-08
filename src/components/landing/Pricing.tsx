@@ -18,7 +18,7 @@ export function Pricing({ onStart }: { onStart: () => void }) {
   const off = pricing.yearlyDiscount;
   return (
     <section id="pricing" className="scroll-mt-20">
-      <SectionMark n="07" label="Pricing" placeholder={PLACEHOLDERS.pricing} />
+      <SectionMark n="11" label="Pricing" placeholder={PLACEHOLDERS.pricing} />
       <div className="flex flex-wrap items-end justify-between gap-8">
         <Headline italic="pay for the images.">No day rates,</Headline>
         <div role="group" aria-label="Billing period" className="flex items-center gap-1 text-[13px]">

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/auth/LegalPage";
 
-export const metadata: Metadata = { title: "Privacy Policy · GoStudio" };
+export const metadata: Metadata = { title: "Privacy Policy · Prompt to Pixel" };
 
 export default function PrivacyPage() {
   return (

@@ -1,10 +1,12 @@
 "use client";
 
-import { Fragment } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import clsx from "clsx";
 import { BeforeAfter } from "./BeforeAfter";
 import { Pricing } from "./Pricing";
 import { Steps } from "./Steps";
+import { TemplateGallery } from "@/components/templates/TemplateGallery";
 import { CtaButton, Headline, Photo, PlaceholderChip, Reveal, SectionMark } from "./primitives";
 import {
   PLACEHOLDERS,
@@ -36,6 +38,10 @@ export function Landing({ onStart }: { onStart: () => void }) {
       <ThenAndNow onStart={onStart} />
       <Accessories />
       <Difference />
+      <Templates />
+      <EnhanceTeaser />
+      <AnimateTeaser />
+      <Object3dTeaser />
       <Quotes />
       <Pricing onStart={onStart} />
       <Faq />
@@ -48,6 +54,10 @@ export function Landing({ onStart }: { onStart: () => void }) {
 export const LANDING_NAV = [
   { href: "#how-it-works", label: "How it works" },
   { href: "#features", label: "The work" },
+  { href: "#templates", label: "Templates" },
+  { href: "#enhance", label: "Enhance" },
+  { href: "#photo-to-video", label: "Photo to video" },
+  { href: "#object-video", label: "3D video" },
   { href: "#pricing", label: "Pricing" },
   { href: "#faq", label: "Questions" },
 ];
@@ -175,7 +185,7 @@ function ThenAndNow({ onStart }: { onStart: () => void }) {
             <tr className="text-xs tracking-[0.15em] text-stone uppercase">
               <th scope="col" className="w-[18%] pb-4 font-normal" />
               <th scope="col" className="pb-4 font-normal">A studio shoot</th>
-              <th scope="col" className="pb-4 font-normal text-ivory">GoStudio</th>
+              <th scope="col" className="pb-4 font-normal text-ivory">Prompt to Pixel</th>
             </tr>
           </thead>
           <tbody>
@@ -251,6 +261,278 @@ function Difference() {
   );
 }
 
+/** Prompt templates: pick a look, add your photo. */
+function Templates() {
+  return (
+    <section id="templates" className="scroll-mt-20" aria-labelledby="templates-title">
+      <SectionMark n="07" label="Templates" />
+      <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
+        <Headline id="templates-title" italic="on your own photo.">Love a look? Get it</Headline>
+        <p className="max-w-sm text-[15px] leading-relaxed text-stone">
+          Every template comes with its prompt already written. Pick one, add your photo, and get the same style:
+          posters, selfie edits, film looks, anime and more.
+        </p>
+      </div>
+      <TemplateGallery variant="preview" />
+    </section>
+  );
+}
+
+/** Advertises the Enhance studio with a working preview of its questions. */
+function EnhanceTeaser() {
+  const questions = [
+    { q: "The background is busy. What should it become?", options: ["Seamless studio", "Blur it", "Leave as is"] },
+    { q: "Should I warm up the light?", options: ["Golden hour", "Neutral studio", "Leave as is"] },
+  ];
+  const [picked, setPicked] = useState([0, 0]);
+  return (
+    <section id="enhance" className="scroll-mt-20" aria-labelledby="enhance-title">
+      <SectionMark n="08" label="Enhance" />
+      <div className="grid gap-14 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <Headline id="enhance-title" italic="Make them better.">Already have photos?</Headline>
+          <p className="mt-6 max-w-md text-[15px] leading-relaxed text-stone">
+            Upload any product or outfit photo. Prompt to Pixel looks at it, tells you what it sees, and asks what you
+            want fixed, with a suggested answer for each question. Then it retouches the photo and upscales it with
+            real detail, up to 4096 pixels on the long side.
+          </p>
+          <ul className="mt-8 border-b border-rule text-[15px]">
+            {["Reads the photo and spots problems", "Asks, with suggestions you can tap", "Retouches only what you chose", "Upscales 2× or 4× for print"].map(
+              (t, i) => (
+                <li key={t} className="flex gap-4 border-t border-rule py-3.5">
+                  <span className="font-display text-clay italic">{String(i + 1).padStart(2, "0")}</span>
+                  {t}
+                </li>
+              ),
+            )}
+          </ul>
+          <Link
+            href="/enhance"
+            className="group mt-10 inline-flex items-center gap-3 bg-ivory px-6 py-3.5 text-[13px] tracking-[0.08em] text-ink uppercase hover:bg-white"
+          >
+            Enhance a photo
+            <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
+          </Link>
+        </div>
+
+        <Reveal className="lg:col-span-6 lg:col-start-7">
+          <div className="grid gap-6 border border-rule bg-ink-2 p-5 sm:grid-cols-[0.8fr_1fr] sm:p-6">
+            <div>
+              <Photo {...photos.after} className="aspect-[3/4]" />
+              <p className="mt-2 text-[11px] text-stone tabular-nums">1086 × 1448 px → 3041 × 4054 px</p>
+            </div>
+            <div>
+              <p className="text-[10px] tracking-[0.18em] text-stone uppercase">What we noticed</p>
+              <p className="mt-2 font-display text-lg leading-snug">
+                The outfit is clear, but the light is flat and the background pulls focus.
+              </p>
+              {questions.map((q, qi) => (
+                <div key={q.q} className="mt-5 border-t border-rule pt-4">
+                  <p className="text-sm">{q.q}</p>
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    {q.options.map((o, oi) => (
+                      <button
+                        key={o}
+                        type="button"
+                        aria-pressed={picked[qi] === oi}
+                        onClick={() => setPicked((p) => p.map((v, i) => (i === qi ? oi : v)))}
+                        className={clsx(
+                          "border px-2.5 py-1 text-xs transition-colors",
+                          picked[qi] === oi ? "border-ivory bg-ivory text-ink" : "border-rule text-ivory/80 hover:border-ivory/60",
+                        )}
+                      >
+                        {o}
+                        {oi === 0 && <span className={picked[qi] === oi ? "text-ink/60" : "text-clay"}> · suggested</span>}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <p className="mt-3 text-xs text-stone">A preview of the questions. The real ones are written for your photo.</p>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/** Photo → video, explained in plain English, linking to the studio. */
+function AnimateTeaser() {
+  const ideas = ["Hair moves in the wind", "She turns and smiles", "Camera slowly comes closer"];
+  const [picked, setPicked] = useState(0);
+  return (
+    <section id="photo-to-video" className="scroll-mt-20" aria-labelledby="animate-title">
+      <SectionMark n="09" label="Photo to video" />
+      <div className="grid gap-14 lg:grid-cols-12">
+        <Reveal className="order-2 lg:order-1 lg:col-span-5">
+          <div className="relative aspect-[4/5] overflow-hidden bg-ink-2">
+            <Photo {...photos.hats} imgClassName="animate-drift" className="absolute! inset-0" />
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/80 to-transparent p-4 pt-12">
+              <div className="flex items-center gap-3 text-xs text-ivory">
+                <span aria-hidden className="grid size-7 place-items-center rounded-full border border-ivory/70">▶</span>
+                <span className="relative h-px flex-1 bg-ivory/30">
+                  <span className="animate-timeline absolute inset-y-0 left-0 bg-ivory" />
+                </span>
+                <span className="tabular-nums">0:05</span>
+              </div>
+            </div>
+          </div>
+          <p className="mt-3 text-xs text-stone">Shown here with a slow zoom. Your real video moves the way you choose.</p>
+        </Reveal>
+
+        <div className="order-1 lg:order-2 lg:col-span-6 lg:col-start-7">
+          <Headline id="animate-title" italic="move.">Make any picture</Headline>
+          <p className="mt-6 max-w-md text-[16px] leading-relaxed text-stone">
+            Have a photo you love? A product shot? An anime drawing? Add it, tell us how it should move, and get a
+            short video you can post. No editing skills needed.
+          </p>
+          <ol className="mt-8 border-b border-rule text-[15px]">
+            {[
+              ["Add a picture", "A normal photo, an anime picture or a drawing."],
+              ["Choose how it moves", "We suggest ideas for your picture, or you write your own."],
+              ["Get your video", "5 or 10 seconds, ready in about two minutes."],
+            ].map(([t, d], i) => (
+              <li key={t} className="flex gap-4 border-t border-rule py-4">
+                <span className="font-display text-clay italic">{String(i + 1).padStart(2, "0")}</span>
+                <span>
+                  <span className="block">{t}</span>
+                  <span className="block text-sm text-stone">{d}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-8">
+            <p className="text-xs tracking-[0.15em] text-stone uppercase">Ideas we might suggest for this picture</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {ideas.map((t, i) => (
+                <button
+                  key={t}
+                  type="button"
+                  aria-pressed={picked === i}
+                  onClick={() => setPicked(i)}
+                  className={clsx(
+                    "border px-3 py-1.5 text-[13px] transition-colors",
+                    picked === i ? "border-ivory bg-ivory text-ink" : "border-rule text-ivory/80 hover:border-ivory/60",
+                  )}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+          </div>
+          <Link
+            href="/animate"
+            className="group mt-10 inline-flex items-center gap-3 bg-ivory px-6 py-3.5 text-[13px] tracking-[0.08em] text-ink uppercase hover:bg-white"
+          >
+            Turn a photo into a video
+            <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Idea → 3D object → turntable video, explained in plain English. */
+function Object3dTeaser() {
+  const flow = [
+    ["Say your idea", "“A coffee mug shaped like a sleeping cat.”"],
+    ["Answer two quick questions", "Style, colour. We suggest the best answer."],
+    ["Check the picture", "Not right? Draw it again before anything is built."],
+    ["Get a 3D model and a video", "Spin it, then record it turning: square, tall or wide."],
+  ];
+  return (
+    <section id="object-video" className="scroll-mt-20" aria-labelledby="object3d-title">
+      <SectionMark n="10" label="3D object video" />
+      <div className="grid gap-14 lg:grid-cols-12">
+        <div className="lg:col-span-6">
+          <Headline id="object3d-title" italic="See it turn in 3D.">Say your idea.</Headline>
+          <p className="mt-6 max-w-md text-[16px] leading-relaxed text-stone">
+            Type any object you can imagine. We help you shape the idea, build a real 3D model of it, and make a
+            video of it turning round, ready for your shop or socials. No 3D skills needed.
+          </p>
+          <ol className="mt-8 border-b border-rule text-[15px]">
+            {flow.map(([t, d], i) => (
+              <li key={t} className="flex gap-4 border-t border-rule py-4">
+                <span className="font-display text-clay italic">{String(i + 1).padStart(2, "0")}</span>
+                <span>
+                  <span className="block">{t}</span>
+                  <span className="block text-sm text-stone">{d}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+          <Link
+            href="/3d"
+            className="group mt-10 inline-flex items-center gap-3 bg-ivory px-6 py-3.5 text-[13px] tracking-[0.08em] text-ink uppercase hover:bg-white"
+          >
+            Make a 3D object video
+            <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
+          </Link>
+        </div>
+
+        <Reveal className="lg:col-span-6 lg:col-start-7">
+          <div className="relative overflow-hidden border border-rule bg-ink-2">
+            <LoopClip src="/landing/3d-object.mp4" start={26.5} end={34.5} label="A character drawn, animated and built in 3D" />
+            <p className="pointer-events-none absolute top-3 left-3 bg-ink/70 px-2 py-1 text-[10px] tracking-[0.2em] text-ivory/80 uppercase backdrop-blur">
+              Idea → 3D
+            </p>
+          </div>
+          <p className="mt-3 text-xs text-stone">Example: one character, drawn, brought to life, then built as a 3D model.</p>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Plays one stretch of a video on a silent loop. Loads only when scrolled
+ * near, and pauses while off screen.
+ */
+function LoopClip({ src, start, end, label }: { src: string; start: number; end: number; label: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setNear(true);
+          void v.play().catch(() => {});
+        } else {
+          v.pause();
+        }
+      },
+      { rootMargin: "200px" },
+    );
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <video
+      ref={ref}
+      src={near ? `${src}#t=${start}` : undefined}
+      muted
+      playsInline
+      autoPlay
+      preload="none"
+      aria-label={label}
+      onLoadedMetadata={(e) => (e.currentTarget.currentTime = start)}
+      onTimeUpdate={(e) => {
+        const v = e.currentTarget;
+        if (v.currentTime >= end || v.currentTime < start - 0.5) v.currentTime = start;
+      }}
+      onEnded={(e) => {
+        e.currentTarget.currentTime = start;
+        void e.currentTarget.play();
+      }}
+      className="block aspect-video w-full object-cover"
+    />
+  );
+}
+
 /** One large pull quote, two smaller ones. */
 function Quotes() {
   const [lead, ...rest] = testimonials;
@@ -282,7 +564,7 @@ function Quotes() {
 function Faq() {
   return (
     <section id="faq" className="scroll-mt-20" aria-labelledby="faq-title">
-      <SectionMark n="08" label="Questions" />
+      <SectionMark n="12" label="Questions" />
       <div className="grid gap-10 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <Headline id="faq-title" italic="asked.">Often</Headline>
@@ -332,7 +614,9 @@ function Footer() {
   ];
   return (
     <footer className="border-t border-rule pt-10 pb-6">
-      <p className="font-display text-[18vw] leading-none tracking-[-0.03em] text-ivory/90 lg:text-[11rem]">GoStudio</p>
+      <p className="font-display text-[11vw] leading-none tracking-[-0.03em] whitespace-nowrap text-ivory/90 lg:text-[7.5rem]">
+        Prompt to <em className="italic">Pixel</em>
+      </p>
       <div className="mt-8 flex flex-wrap items-center justify-between gap-6 text-sm text-stone">
         <p>On-model photography for fashion, without the studio.</p>
         <nav aria-label="Footer" className="flex flex-wrap gap-6">
@@ -343,7 +627,7 @@ function Footer() {
           ))}
         </nav>
       </div>
-      <p className="mt-8 text-xs text-stone/70">© 2026 GoStudio</p>
+      <p className="mt-8 text-xs text-stone/70">© 2026 Prompt to Pixel</p>
     </footer>
   );
 }

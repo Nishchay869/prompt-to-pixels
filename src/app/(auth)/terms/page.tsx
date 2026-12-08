@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/auth/LegalPage";
 
-export const metadata: Metadata = { title: "Terms of Use · GoStudio" };
+export const metadata: Metadata = { title: "Terms of Use · Prompt to Pixel" };
 
 export default function TermsPage() {
   return (
@@ -11,7 +11,7 @@ export default function TermsPage() {
       sections={[
         {
           heading: "About this prototype",
-          body: "GoStudio Agent is a prototype built for a product engineering assignment. It's provided as is, without guarantees of availability or fitness for any purpose.",
+          body: "Prompt to Pixel is a prototype built for a product engineering assignment. It's provided as is, without guarantees of availability or fitness for any purpose.",
         },
         {
           heading: "Your content",
