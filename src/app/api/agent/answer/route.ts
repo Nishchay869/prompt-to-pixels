@@ -1,7 +1,7 @@
 import { AgentRequestError } from "@fal-ai/client";
 import { agent, toSnapshot } from "@/lib/fal";
 import { HttpError, friendlyError, jsonError } from "@/lib/guest";
-import { requireOwner } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/supabase";
 import { statusFromSnapshot, type AgentAnswer } from "@/lib/types";
 
@@ -20,7 +20,7 @@ import { statusFromSnapshot, type AgentAnswer } from "@/lib/types";
  */
 export async function POST(req: Request) {
   try {
-    const guestId = await requireOwner(); // owner: user id or guest id
+    const guestId = await requireUser(); // owner: user id or guest id
     const body = (await req.json().catch(() => null)) as {
       messageId?: string;
       inputRequestId?: string;

@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useStudio } from "@/components/StudioProvider";
 import Link from "next/link";
 import clsx from "clsx";
 import { Photo } from "@/components/landing/primitives";
@@ -14,6 +16,25 @@ import { TemplateDialog } from "./TemplateDialog";
 export function TemplateGallery({ variant = "full" }: { variant?: "full" | "preview" }) {
   const [category, setCategory] = useState<string>("all");
   const [open, setOpen] = useState<Template | null>(null);
+  const router = useRouter();
+  const { auth } = useStudio();
+
+  // /templates?t=<id> (e.g. coming back from login) opens that template.
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("t");
+    const t = id ? TEMPLATES.find((x) => x.id === id) : undefined;
+    if (!t) return;
+    const timer = setTimeout(() => setOpen(t), 0);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const use = (t: Template) => {
+    if (auth.enabled && auth.loaded && !auth.user) {
+      router.push(`/login?next=${encodeURIComponent(`/templates?t=${t.id}`)}`);
+      return;
+    }
+    setOpen(t);
+  };
 
   const list = TEMPLATES.filter((t) => category === "all" || t.category === category);
   // The preview shows variety: one template from each category first.
@@ -48,7 +69,7 @@ export function TemplateGallery({ variant = "full" }: { variant?: "full" | "prev
 
       <div role="tabpanel" className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 xl:grid-cols-4">
         {shown.map((t) => (
-          <button key={t.id} type="button" onClick={() => setOpen(t)} className="group text-left">
+          <button key={t.id} type="button" onClick={() => use(t)} className="group text-left">
             <Photo src={templateImage(t)} hint={`Example for “${t.title}”`} alt={`${t.title} example`} zoom className="aspect-[2/3]" />
             <span className="mt-3 flex items-baseline justify-between gap-2 border-t border-rule pt-2">
               <span className="font-display text-lg leading-tight italic">{t.title}</span>

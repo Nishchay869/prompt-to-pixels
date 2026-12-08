@@ -2,7 +2,7 @@ import type { AgentInputContent, AgentRequest } from "@fal-ai/client";
 import { agent, isAgentStopped } from "@/lib/fal";
 import { pipeAgentToSSE } from "@/lib/agent-stream";
 import { HttpError, jsonError } from "@/lib/guest";
-import { requireOwner } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/supabase";
 import type { Attachment } from "@/lib/types";
 import { briefFor, sanitizeOptions, toOverrides } from "@/lib/presets";
@@ -20,7 +20,7 @@ const MAX_ATTACHMENTS = 8;
  */
 export async function POST(req: Request) {
   try {
-    const guestId = await requireOwner(); // owner: user id or guest id
+    const guestId = await requireUser(); // owner: user id or guest id
     agent(); // fail fast with a clear message if FAL_KEY is missing
 
     const body = (await req.json().catch(() => null)) as {

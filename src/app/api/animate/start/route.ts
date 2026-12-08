@@ -1,7 +1,7 @@
 import { startAnimate } from "@/lib/animate";
 import { agent } from "@/lib/fal";
 import { jsonError } from "@/lib/guest";
-import { requireOwner } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import type { AnimateIdeas, AnimateStyle } from "@/lib/animate-types";
 
 const STYLES: AnimateStyle[] = ["keep", "cinematic", "anime", "dreamy"];
@@ -13,7 +13,7 @@ const KINDS: AnimateIdeas["kind"][] = ["photo", "anime", "illustration", "produc
  */
 export async function POST(req: Request) {
   try {
-    await requireOwner();
+    await requireUser();
     agent();
     const b = (await req.json().catch(() => null)) as Record<string, unknown> | null;
     const result = await startAnimate({

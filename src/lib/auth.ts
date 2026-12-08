@@ -2,7 +2,7 @@ import "server-only";
 
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
-import { requireGuest } from "./guest";
+import { HttpError, requireGuest } from "./guest";
 import { supabaseEnv } from "./supabase-env";
 
 /**
@@ -87,4 +87,19 @@ export async function requireOwner(): Promise<string> {
   const user = await currentUser();
   if (user) return user.id;
   return requireGuest();
+}
+
+/** Message the client recognises to send the visitor to the login page. */
+export const LOGIN_REQUIRED = "Please log in to use this.";
+
+/**
+ * For anything that creates or edits media: requires a signed-in user.
+ * When login isn't configured at all, falls back to the guest owner so the
+ * app stays usable instead of locking everyone out.
+ */
+export async function requireUser(): Promise<string> {
+  if (!authEnabled()) return requireOwner();
+  const user = await currentUser();
+  if (!user) throw new HttpError(401, LOGIN_REQUIRED);
+  return user.id;
 }

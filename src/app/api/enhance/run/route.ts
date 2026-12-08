@@ -1,7 +1,7 @@
 import { runEnhance } from "@/lib/enhance";
 import { agent } from "@/lib/fal";
 import { jsonError } from "@/lib/guest";
-import { requireOwner } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import type { EnhanceEvent, EnhanceRequest } from "@/lib/enhance-types";
 
 // Retouch + upscale can take a couple of minutes.
@@ -14,7 +14,7 @@ export const maxDuration = 300;
  */
 export async function POST(req: Request) {
   try {
-    await requireOwner();
+    await requireUser();
     agent();
     const body = (await req.json().catch(() => null)) as Partial<EnhanceRequest> | null;
     const request: EnhanceRequest = {

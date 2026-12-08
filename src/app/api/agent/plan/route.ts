@@ -1,5 +1,5 @@
 import type { AgentResponseView } from "@fal-ai/client";
-import { requireOwner } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { agent, toSnapshot } from "@/lib/fal";
 import { HttpError, jsonError } from "@/lib/guest";
 import { db } from "@/lib/supabase";
@@ -77,7 +77,7 @@ function withPlan(snap: AgentSnapshot, plan: AgentBlockPart): AgentSnapshot {
 
 export async function POST(req: Request) {
   try {
-    const owner = await requireOwner();
+    const owner = await requireUser();
     const body = ((await req.json().catch(() => null)) ?? {}) as {
       messageId?: string;
       planId?: string;

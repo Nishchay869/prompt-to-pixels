@@ -26,6 +26,9 @@ import { Photo } from "@/components/landing/primitives";
 import { sanitizeOptions, type ComposeOptions } from "@/lib/presets";
 import clsx from "clsx";
 
+/** sessionStorage key for a prompt typed before logging in. */
+const PENDING_PROMPT_KEY = "p2p:pending-prompt";
+
 export function ChatWindow({ threadId }: { threadId: string | null }) {
   const router = useRouter();
   const key = threadId ?? DRAFT;
@@ -119,6 +122,16 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
 
   const onSubmit = useCallback(
     (text: string, attachments: Attachment[], options?: ComposeOptions) => {
+      // Creating needs an account: keep the prompt, log in, come back here.
+      if (auth.enabled && auth.loaded && !auth.user) {
+        try {
+          if (text) sessionStorage.setItem(PENDING_PROMPT_KEY, text);
+        } catch {
+          // storage unavailable (private mode): the prompt is just lost
+        }
+        router.push(`/login?next=${encodeURIComponent(threadId ? `/c/${threadId}` : "/")}`);
+        return;
+      }
       setStopError(null);
       setSkillHint(null);
       setFollow(true);
@@ -141,8 +154,21 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
         options,
       );
     },
-    [threadId, router, waitingMsg, textAnswerable, setFollow],
+    [threadId, router, waitingMsg, textAnswerable, setFollow, auth],
   );
+
+  // Back from logging in: put the prompt they typed before back in the box.
+  useEffect(() => {
+    if (!auth.user) return;
+    let pending: string | null = null;
+    try {
+      pending = sessionStorage.getItem(PENDING_PROMPT_KEY);
+      sessionStorage.removeItem(PENDING_PROMPT_KEY);
+    } catch {
+      return;
+    }
+    if (pending) composer.current?.setText(pending);
+  }, [auth.user]);
 
   const onStop = useCallback(async () => {
     if (!active || !threadId) return;

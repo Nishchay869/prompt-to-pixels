@@ -102,8 +102,8 @@ export function LoginView() {
   return (
     <div>
       <Link
-        href={next}
-        aria-label="Back to the studio"
+        href="/"
+        aria-label="Back to the home page"
         className="mb-8 grid size-11 place-items-center rounded-2xl border border-border bg-panel text-fg transition-colors hover:border-accent/60"
       >
         <ChevronLeft className="size-5" />

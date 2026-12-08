@@ -1,6 +1,6 @@
 import { fal, hasFalKey } from "@/lib/fal";
 import { HttpError, jsonError } from "@/lib/guest";
-import { requireOwner } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 
 
 const MAX_BYTES = 200 * 1024 * 1024; // 200 MB
@@ -20,7 +20,7 @@ const ALLOWED = /^(image|video|audio)\//;
  */
 export async function POST(req: Request) {
   try {
-    await requireOwner();
+    await requireUser();
     if (!hasFalKey()) fal(); // throws the "FAL_KEY is not configured" error
 
     const type = req.headers.get("content-type") ?? "";
