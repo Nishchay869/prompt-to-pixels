@@ -16,7 +16,7 @@ import {
 const encoder = new TextEncoder();
 const PERSIST_EVERY_MS = 1500;
 
-export function sseHeaders() {
+function sseHeaders() {
   return {
     "Content-Type": "text/event-stream; charset=utf-8",
     "Cache-Control": "no-cache, no-transform",

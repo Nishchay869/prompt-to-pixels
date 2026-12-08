@@ -22,7 +22,7 @@ export async function claimGuest(userId: string) {
 type AuthErr = { name?: string; status?: number; code?: string; message?: string } | null | undefined;
 
 /** Supabase auth errors caused by the network rather than the credentials. */
-export function isUnreachable(error: AuthErr) {
+function isUnreachable(error: AuthErr) {
   return Boolean(error && (error.name === "AuthRetryableFetchError" || error.status === 0));
 }
 

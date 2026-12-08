@@ -8,7 +8,7 @@ function el(typeName: string, props: Record<string, unknown>): ElementNode {
 }
 
 /** Agent input request (fal SDK JSON) → OpenUI element tree. */
-export function toElementTree(req: AgentInputRequestItem): ElementNode {
+function toElementTree(req: AgentInputRequestItem): ElementNode {
   if (req.kind === "approval") {
     return el("AgentInput", {
       body: el("ApprovalPanel", {

@@ -14,7 +14,7 @@ import { useRouter } from "next/navigation";
 import { bumpRevision, resetChats } from "@/lib/chat-store";
 import type { Attachment, Skill } from "@/lib/types";
 
-export interface AuthState {
+interface AuthState {
   /** Login is available only when Supabase Auth is configured. */
   enabled: boolean;
   user: { email: string | null } | null;

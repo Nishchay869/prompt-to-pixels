@@ -83,7 +83,7 @@ export interface Repo {
   claimGuestData(guestId: string, userId: string): Promise<void>;
 }
 
-export type SkillInput = Pick<Skill, "name" | "description" | "prompt" | "options" | "needs_media">;
+type SkillInput = Pick<Skill, "name" | "description" | "prompt" | "options" | "needs_media">;
 
 // ---------------------------------------------------------------------------
 // Supabase implementation
@@ -499,6 +499,6 @@ export function db(): Repo {
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-export function isUuid(v: string) {
+function isUuid(v: string) {
   return UUID_RE.test(v);
 }

@@ -8,14 +8,14 @@ import { Dropzone, imageSize, StudioShell, useStartImage, type StudioImage } fro
 import { useStudio } from "@/components/StudioProvider";
 import { uploadFile } from "@/lib/upload";
 import { onDownload } from "@/lib/download";
+import { EXTEND_RATIOS, nearestRatio } from "@/lib/extend-ratios";
 
 /**
  * Extend: grow a photo outward to any aspect ratio. A live frame shows where
  * the new area goes before anything is generated.
  */
-const RATIOS: Array<[number, number]> = [
-  [1, 1], [4, 5], [3, 4], [2, 3], [9, 16], [5, 4], [4, 3], [3, 2], [16, 9], [21, 9],
-];
+/** The everyday shapes shown as buttons; the custom box reaches the rest. */
+const RATIOS = EXTEND_RATIOS.filter(([w, h]) => Math.max(w, h) / Math.min(w, h) <= 2.4);
 const ANCHORS = [
   { id: "center", label: "Centre" },
   { id: "left", label: "Left" },
@@ -37,7 +37,7 @@ export function ExtendStudio() {
   const { reuse } = useStudio();
   const [phase, setPhase] = useState<Phase>({ k: "idle" });
   const [error, setError] = useState<string | null>(null);
-  const [ratio, setRatio] = useState<[number, number]>([16, 9]);
+  const [ratio, setRatio] = useState<readonly [number, number]>([16, 9]);
   const [custom, setCustom] = useState({ w: "", h: "" });
   const [anchor, setAnchor] = useState<AnchorId>("center");
   const [room, setRoom] = useState(0);
@@ -92,7 +92,8 @@ export function ExtendStudio() {
   const applyCustom = () => {
     const w = Number(custom.w);
     const h = Number(custom.h);
-    if (w >= 1 && h >= 1 && w <= 50 && h <= 50) setRatio([Math.round(w), Math.round(h)]);
+    // The model has fixed shapes: snap to the closest, so the preview is exact.
+    if (w >= 1 && h >= 1 && w <= 50 && h <= 50) setRatio(nearestRatio(w, h));
   };
 
   const src = phase.k === "ready" || phase.k === "running" || phase.k === "done" ? phase.src : null;
@@ -155,7 +156,7 @@ export function ExtendStudio() {
                   );
                 })}
               </div>
-              <div className="mt-3 flex items-center gap-2 text-[13px] text-stone">
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px] text-stone">
                 Custom
                 <input
                   inputMode="numeric"
@@ -177,6 +178,7 @@ export function ExtendStudio() {
                   aria-label="Custom ratio height"
                   className="w-12 border border-rule bg-transparent px-2 py-1 text-center text-ivory outline-none focus:border-ivory/40"
                 />
+                <span className="text-xs">Snaps to the nearest shape, up to 8:1.</span>
               </div>
             </Section>
 
@@ -275,7 +277,7 @@ function FramePreview({
   busy,
 }: {
   src: StudioImage;
-  ratio: [number, number];
+  ratio: readonly [number, number];
   anchor: AnchorId;
   room: number;
   busy: boolean;
@@ -308,7 +310,7 @@ function FramePreview({
       <figcaption className="mt-3 flex justify-between text-xs text-stone tabular-nums">
         <span>The hatched area is what gets painted.</span>
         <span>
-          {Math.round(cw)} × {Math.round(ch)} px
+          {ratio[0]}:{ratio[1]}
         </span>
       </figcaption>
     </figure>

@@ -13,7 +13,7 @@ import type { AgentSnapshot } from "./types";
  * no-op and fal's URLs are kept.
  */
 
-export const BUCKET = "creations";
+const BUCKET = "creations";
 /** Supabase's default per-file limit on the free plan. */
 const MAX_BYTES = 50 * 1024 * 1024;
 

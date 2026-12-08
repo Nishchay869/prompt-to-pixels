@@ -8,7 +8,7 @@ import { pickModel } from "./image-models";
  * (image_urls vs image_url, aspect_ratio vs image_size), so each one gets its
  * own input here; all of them return { images: [{ url, width?, height? }] }.
  */
-export interface GeneratedImage {
+interface GeneratedImage {
   url: string;
   width?: number;
   height?: number;

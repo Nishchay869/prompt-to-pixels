@@ -82,7 +82,7 @@ export function Headline({
 }
 
 /** Marks content that must be replaced with real data before launch. */
-export function PlaceholderChip({ className }: { className?: string }) {
+function PlaceholderChip({ className }: { className?: string }) {
   return (
     <span
       title="Placeholder content: replace it in src/components/landing/content.ts"

@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import clsx from "clsx";
 import { Check, ChevronDown } from "lucide-react";
 
-export interface MenuItem<T extends string> {
+interface MenuItem<T extends string> {
   id: T;
   label: string;
   hint?: string;

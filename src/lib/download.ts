@@ -6,7 +6,7 @@
  * as a blob first makes it a real download. If the fetch fails, fall back to
  * opening the file so the user can still save it by hand.
  */
-export async function downloadFile(url: string, name?: string) {
+async function downloadFile(url: string, name?: string) {
   try {
     const res = await fetch(url);
     if (!res.ok) throw new Error(String(res.status));

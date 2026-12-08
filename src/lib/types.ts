@@ -220,14 +220,6 @@ export interface Creation {
   created_at: string;
 }
 
-/** Per-chat generation summary from fal (USD). */
-export interface ChatCost {
-  total: number;
-  counts: { image: number; video: number; audio: number; model3d: number };
-  costs: { image: number; video: number; audio: number; model3d: number };
-  unpriced: number;
-}
-
 /** A saved, reusable recipe that runs in one click. */
 export interface Skill {
   id: string;

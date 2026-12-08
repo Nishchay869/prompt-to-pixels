@@ -35,7 +35,7 @@ const SYSTEM_PROMPT = library.prompt(FOLLOWUP_PROMPT);
 const parser = createParser(library.toJSONSchema(), FOLLOWUP_ROOT);
 const TEXT_MODEL = "google/gemini-3.8-flash";
 
-export interface FollowUpContext {
+interface FollowUpContext {
   /** What the user asked for. */
   prompt: string;
   /** The assistant's text reply, if any. */

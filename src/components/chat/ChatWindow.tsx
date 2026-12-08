@@ -193,7 +193,7 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
     [reuse],
   );
 
-  const retryFor = (m: Message, i: number) => {
+  const retryFor = (i: number) => {
     const prev = messages
       .slice(0, i)
       .reverse()
@@ -492,7 +492,7 @@ export function ChatWindow({ threadId }: { threadId: string | null }) {
                 onReuse={onReuse}
                 onSaveSkill={onSaveSkill}
                 onPlanAction={threadId ? (input) => planAction(threadId, m.id, input) : undefined}
-                onRetry={m.status === "failed" ? retryFor(m, i) : undefined}
+                onRetry={m.status === "failed" ? retryFor(i) : undefined}
               />
             ))}
             {followUp && !followUp.messageId.startsWith("tmp-") && (

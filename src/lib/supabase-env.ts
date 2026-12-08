@@ -10,7 +10,7 @@
  * for legacy JWT keys, by the `role` claim. Safe for Edge/proxy (no Node APIs).
  */
 
-export interface SupabaseEnv {
+interface SupabaseEnv {
   url: string | null;
   /** Public key: anon / publishable. */
   anonKey: string | null;

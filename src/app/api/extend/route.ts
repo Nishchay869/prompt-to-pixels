@@ -1,4 +1,5 @@
-import { ANCHORS, extendImage, type Anchor } from "@/lib/extend";
+import { extendImage } from "@/lib/extend";
+import { ANCHORS, type Anchor } from "@/lib/extend-ratios";
 import { agent } from "@/lib/fal";
 import { jsonError } from "@/lib/guest";
 import { requireUser } from "@/lib/auth";
@@ -32,7 +33,7 @@ export async function POST(req: Request) {
       key: crypto.randomUUID(),
       url: result.url,
       mediaType: "image",
-      prompt: `Extended to ${ratioW}:${ratioH}`,
+      prompt: `Extended to ${result.ratio}`,
     });
     return Response.json({ ...result, url });
   } catch (err) {

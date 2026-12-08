@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
-/* Prompt to Pixel "aurora" palette: deep ink canvas, violet→cyan accent.
-   Dark-first so generated media reads like it does in an editing suite. */
+/* Prompt to Pixel palette: deep ink canvas, forest panels, ivory text and a
+   crimson accent. Dark-first so generated media reads like it does in an
+   editing suite. */
 :root {
   color-scheme: dark;
   /* Charcoal + forest green + one crimson accent (used sparingly), with
@@ -179,39 +180,8 @@ body {
   mask-image: linear-gradient(to bottom, black 0%, transparent 75%);
 }
 
-/* Soft aurora glow behind the hero. */
-.aurora {
-  background:
-    radial-gradient(40% 60% at 30% 40%, rgb(163 28 27 / 0.28), transparent 70%),
-    radial-gradient(35% 55% at 70% 35%, rgb(6 17 12 / 0.18), transparent 70%);
-  filter: blur(40px);
-}
-
-.text-aurora {
-  background: linear-gradient(90deg, var(--accent), var(--accent-2));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
 .bg-aurora {
   background: linear-gradient(120deg, var(--accent), var(--accent-2));
-}
-
-/* Gradient hairline ring that brightens when the composer has focus. */
-.ring-aurora {
-  background: linear-gradient(
-    120deg,
-    rgb(163 28 27 / 0.45),
-    rgb(255 255 255 / 0.06) 40%,
-    rgb(6 17 12 / 0.4)
-  );
-  transition: box-shadow 0.25s ease;
-}
-.ring-aurora:focus-within {
-  box-shadow:
-    0 0 0 1px rgb(163 28 27 / 0.35),
-    0 20px 80px -20px rgb(163 28 27 / 0.45);
 }
 
 .no-scrollbar {

@@ -212,15 +212,30 @@ export function ThreadSidebar() {
             <Wand2 className="size-4" />
             {!rail && "Enhance a photo"}
           </Link>
-          <Link href="/retouch" title="Retouch" aria-current={pathname === "/retouch" ? "page" : undefined} className={navRow(pathname === "/retouch", rail)}>
+          <Link
+            href="/retouch"
+            title="Retouch"
+            aria-current={pathname === "/retouch" ? "page" : undefined}
+            className={navRow(pathname === "/retouch", rail)}
+          >
             <Sparkle className="size-4" />
             {!rail && "Retouch"}
           </Link>
-          <Link href="/extend" title="Extend to any ratio" aria-current={pathname === "/extend" ? "page" : undefined} className={navRow(pathname === "/extend", rail)}>
+          <Link
+            href="/extend"
+            title="Extend to any ratio"
+            aria-current={pathname === "/extend" ? "page" : undefined}
+            className={navRow(pathname === "/extend", rail)}
+          >
             <Frame className="size-4" />
             {!rail && "Extend to any ratio"}
           </Link>
-          <Link href="/collage" title="Make a collage" aria-current={pathname === "/collage" ? "page" : undefined} className={navRow(pathname === "/collage", rail)}>
+          <Link
+            href="/collage"
+            title="Make a collage"
+            aria-current={pathname === "/collage" ? "page" : undefined}
+            className={navRow(pathname === "/collage", rail)}
+          >
             <LayoutDashboard className="size-4" />
             {!rail && "Make a collage"}
           </Link>

@@ -13,7 +13,7 @@ import { supabaseEnv } from "./supabase-env";
  * skills, and their guest data is claimed on first sign-in.
  */
 
-export function authConfig() {
+function authConfig() {
   const { url, anonKey } = supabaseEnv();
   return url && anonKey ? { url, key: anonKey } : null;
 }
@@ -41,7 +41,7 @@ export async function authClient() {
   });
 }
 
-export interface AuthProviders {
+interface AuthProviders {
   google: boolean;
   facebook: boolean;
 }
@@ -65,7 +65,7 @@ export async function authProviders(): Promise<AuthProviders> {
   }
 }
 
-export interface SessionUser {
+interface SessionUser {
   id: string;
   email: string | null;
 }
@@ -90,7 +90,7 @@ export async function requireOwner(): Promise<string> {
 }
 
 /** Message the client recognises to send the visitor to the login page. */
-export const LOGIN_REQUIRED = "Please log in to use this.";
+const LOGIN_REQUIRED = "Please log in to use this.";
 
 /**
  * For anything that creates or edits media: requires a signed-in user.

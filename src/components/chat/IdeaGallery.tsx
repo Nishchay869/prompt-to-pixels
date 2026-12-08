@@ -92,7 +92,7 @@ const CATEGORIES: Category[] = [
   },
 ];
 
-export const QUICK_STARTS: Idea[] = [
+const QUICK_STARTS: Idea[] = [
   CATEGORIES[0].ideas[0],
   CATEGORIES[2].ideas[0],
   CATEGORIES[1].ideas[0],

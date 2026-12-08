@@ -50,7 +50,7 @@ export type EnhanceEvent =
   | { type: "error"; message: string };
 
 /** Upscale never goes past this many pixels on the long side. */
-export const MAX_LONG_SIDE = 4096;
+const MAX_LONG_SIDE = 4096;
 
 /** The factor actually used: capped so the long side stays under MAX_LONG_SIDE. 0 = none. */
 export function upscaleFactor(width: number, height: number, requested: number) {
