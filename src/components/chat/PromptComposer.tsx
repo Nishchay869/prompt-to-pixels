@@ -175,7 +175,7 @@ export const PromptComposer = forwardRef<ComposerHandle, Props>(function PromptC
         "relative z-20",
         // The landing hero uses the editorial look: hairline frame, square corners.
         hero
-          ? "border border-gold/35 transition-[border-color,box-shadow] duration-300 focus-within:border-gold/80 focus-within:shadow-[0_0_0_1px_rgb(212_175_55/0.25),0_18px_60px_-24px_rgb(212_175_55/0.45)]"
+          ? "border border-ivory/10 transition-colors duration-300 hover:border-ivory/20 focus-within:border-ivory/30"
           : "ring-aurora rounded-[22px] p-px",
         dragging && "ring-2 ring-accent",
       )}
