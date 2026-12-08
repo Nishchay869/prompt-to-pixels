@@ -123,14 +123,11 @@ export function ThreadSidebar() {
       >
         {/* Header: logo + search + collapse */}
         <div className={clsx("flex items-center pt-4 pb-3", rail ? "flex-col gap-3 px-2" : "justify-between px-3")}>
-          <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight" aria-label="Prompt to Pixel home">
-            <Logo />
-            {!rail && (
-              <span className="font-display text-lg font-normal tracking-normal whitespace-nowrap">
-                Prompt to <em className="italic">Pixel</em>
-              </span>
-            )}
-          </Link>
+          {!rail && (
+            <Link href="/" className="font-display text-lg whitespace-nowrap" aria-label="Prompt to Pixel home">
+              Prompt to <em className="italic">Pixel</em>
+            </Link>
+          )}
           <div className={clsx("flex items-center", rail ? "flex-col gap-1" : "gap-0.5")}>
             {!rail && (
               <IconButton label="Search chats" onClick={() => setSearching((s) => !s)} active={searching}>
@@ -429,16 +426,6 @@ function IconButton({
     >
       {children}
     </button>
-  );
-}
-
-/** Prompt to Pixel mark: a serif "P" with one crimson pixel. */
-function Logo() {
-  return (
-    <span aria-hidden className="relative grid size-8 place-items-center bg-fg font-display text-xl leading-none text-bg">
-      P
-      <span className="absolute right-1 bottom-1 size-1.5 bg-crimson" />
-    </span>
   );
 }
 

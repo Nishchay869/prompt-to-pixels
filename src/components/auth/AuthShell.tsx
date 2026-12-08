@@ -28,15 +28,9 @@ function HeroPanel() {
     >
       <div aria-hidden className="canvas-grid absolute inset-0 opacity-70" />
 
-      {/* Logo */}
-      <Link href="/" className="relative z-10 flex items-center gap-2 p-6 font-semibold tracking-tight text-white">
-        <span aria-hidden className="relative grid size-8 place-items-center bg-fg font-display text-xl leading-none font-normal text-bg">
-          P
-          <span className="absolute right-1 bottom-1 size-1.5 bg-crimson" />
-        </span>
-        <span className="font-display text-lg font-normal">
-          Prompt to <em className="italic">Pixel</em>
-        </span>
+      {/* Site name */}
+      <Link href="/" className="relative z-10 self-start p-6 font-display text-lg text-white">
+        Prompt to <em className="italic">Pixel</em>
       </Link>
 
       {/* Illustration: a fan of "generated" frames orbiting a prompt bubble */}
