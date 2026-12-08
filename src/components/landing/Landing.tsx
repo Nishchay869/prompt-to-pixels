@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { BeforeAfter } from "./BeforeAfter";
 import { Pricing } from "./Pricing";
@@ -97,14 +96,18 @@ function Tools() {
           body="Say an idea, get a 3D model and a video of it turning."
           href="/3d"
           media={
-            <div className="relative aspect-[4/5] overflow-hidden bg-ink-2">
-              <LoopClip
-                src="/landing/3d-object.mp4"
-                start={26.5}
-                end={34.5}
-                label="A character drawn, animated and built in 3D"
-                className="absolute inset-0 size-full object-cover"
-              />
+            // Placeholder visual until a real turntable made with the 3D studio
+            // replaces it (the earlier promo clip is still in public/landing/).
+            <div className="relative grid aspect-[4/5] place-items-center overflow-hidden bg-ink-2">
+              <div aria-hidden className="turntable-stage">
+                <div className="turntable-spin">
+                  {["front", "back", "left", "right", "top", "bottom"].map((f) => (
+                    <span key={f} className={`turntable-face turntable-${f}`} />
+                  ))}
+                </div>
+              </div>
+              <div aria-hidden className="absolute bottom-[22%] h-5 w-2/5 rounded-[50%] bg-black/60 blur-md" />
+              <p className="absolute top-4 left-4 text-[10px] tracking-[0.2em] text-stone uppercase">Turntable · 0:06</p>
             </div>
           }
         />
@@ -129,65 +132,6 @@ function ToolCard({ n, title, body, href, media }: { n: string; title: string; b
         </Link>
       </div>
     </Reveal>
-  );
-}
-
-/**
- * Plays one stretch of a video on a silent loop. Loads only when scrolled
- * near, and pauses while off screen.
- */
-function LoopClip({
-  src,
-  start,
-  end,
-  label,
-  className = "block aspect-video w-full object-cover",
-}: {
-  src: string;
-  start: number;
-  end: number;
-  label: string;
-  className?: string;
-}) {
-  const ref = useRef<HTMLVideoElement>(null);
-  const [near, setNear] = useState(false);
-  useEffect(() => {
-    const v = ref.current;
-    if (!v) return;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          setNear(true);
-          void v.play().catch(() => {});
-        } else {
-          v.pause();
-        }
-      },
-      { rootMargin: "200px" },
-    );
-    io.observe(v);
-    return () => io.disconnect();
-  }, []);
-  return (
-    <video
-      ref={ref}
-      src={near ? `${src}#t=${start}` : undefined}
-      muted
-      playsInline
-      autoPlay
-      preload="none"
-      aria-label={label}
-      onLoadedMetadata={(e) => (e.currentTarget.currentTime = start)}
-      onTimeUpdate={(e) => {
-        const v = e.currentTarget;
-        if (v.currentTime >= end || v.currentTime < start - 0.5) v.currentTime = start;
-      }}
-      onEnded={(e) => {
-        e.currentTarget.currentTime = start;
-        void e.currentTarget.play();
-      }}
-      className={className}
-    />
   );
 }
 

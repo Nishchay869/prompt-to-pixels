@@ -25,6 +25,8 @@ export interface Template {
   prompt: string;
   /** What kind of photo to upload, shown under the upload button. */
   bestWith: string;
+  /** Hidden from the gallery (e.g. the example image needs replacing). */
+  hidden?: boolean;
 }
 
 export const CATEGORIES: TemplateCategory[] = [
@@ -44,11 +46,11 @@ export const CATEGORIES: TemplateCategory[] = [
 
 const KEEP_FACE = "Keep the person's face, identity, skin tone and expression exactly the same.";
 
-export const TEMPLATES: Template[] = [
+const ALL_TEMPLATES: Template[] = [
   // Posters
-  { id: "movie-poster", category: "poster", title: "Movie poster", bestWith: "A clear photo of one person", prompt: `Turn this photo into a dark, epic movie poster: the person as the lead, large and dramatic at the top, a burning city skyline at dusk below, teal-and-amber cinematic grade, a big bold title in silver capitals near the bottom and a small credits block underneath. ${KEEP_FACE}` },
+  { hidden: true, id: "movie-poster", category: "poster", title: "Movie poster", bestWith: "A clear photo of one person", prompt: `Turn this photo into a dark, epic movie poster: the person as the lead, large and dramatic at the top, a burning city skyline at dusk below, teal-and-amber cinematic grade, a big bold title in silver capitals near the bottom and a small credits block underneath. ${KEEP_FACE}` },
   { id: "magazine-cover", category: "poster", title: "Magazine cover", bestWith: "A full-length outfit photo", prompt: `Turn this photo into a fashion magazine cover: huge "FASHION" masthead behind the person's head, muted near-monochrome tones, the person seated confidently, small cover lines down the left and right sides, a barcode in the corner, glossy print look. Keep the outfit the same. ${KEEP_FACE}` },
-  { id: "concert-poster", category: "poster", title: "Concert poster", bestWith: "A photo of you performing or with an instrument", prompt: `Turn this photo into a live-music event poster: dark charcoal background with large faded "MUSIC" letters, gold script "Live Music" headline, the person in the centre, the date on the left and the time on the right in bold white type, the performer's name in gold at the bottom, venue details in small text. ${KEEP_FACE}` },
+  { hidden: true, id: "concert-poster", category: "poster", title: "Concert poster", bestWith: "A photo of you performing or with an instrument", prompt: `Turn this photo into a live-music event poster: dark charcoal background with large faded "MUSIC" letters, gold script "Live Music" headline, the person in the centre, the date on the left and the time on the right in bold white type, the performer's name in gold at the bottom, venue details in small text. ${KEEP_FACE}` },
 
   // Selfie aesthetic
   { id: "soft-glow", category: "selfie", title: "Soft glam", bestWith: "A close-up selfie", prompt: `Give this selfie a soft glam look: warm golden light, glowing dewy skin that keeps natural texture, glossy lips, soft brown tones, the background melted into warm bokeh. ${KEEP_FACE}` },
@@ -92,9 +94,16 @@ export const TEMPLATES: Template[] = [
   { id: "creator-desk", category: "product", title: "Creator desk", bestWith: "A photo of your product", prompt: "Place this product in a bright creator setup: on a wooden vanity desk with other skincare items, a phone on a tripod filming, morning window light, a person in the background applying it, lifestyle-vlog feel. Keep the product, its label and logo exactly the same." },
 
   // Art styles
-  { id: "pencil-sketch", category: "art", title: "Pencil portrait", bestWith: "A clear face photo", prompt: "Redraw this photo as a hyper-realistic graphite pencil portrait on white paper: fine detailed hair strands, soft shading on the skin, strong contrast in the eyes, a small artist signature in the corner. Keep the person's features recognisable." },
-  { id: "geometric-pop", category: "art", title: "Geometric pop art", bestWith: "A face photo", prompt: "Turn this face into geometric pop art: low-poly faceted shapes made of bold flat colours (red, orange, green, teal), sharp angles following the face, on a bright yellow background. Keep the person's features recognisable." },
+  { hidden: true, id: "pencil-sketch", category: "art", title: "Pencil portrait", bestWith: "A clear face photo", prompt: "Redraw this photo as a hyper-realistic graphite pencil portrait on white paper: fine detailed hair strands, soft shading on the skin, strong contrast in the eyes, a small artist signature in the corner. Keep the person's features recognisable." },
+  { hidden: true, id: "geometric-pop", category: "art", title: "Geometric pop art", bestWith: "A face photo", prompt: "Turn this face into geometric pop art: low-poly faceted shapes made of bold flat colours (red, orange, green, teal), sharp angles following the face, on a bright yellow background. Keep the person's features recognisable." },
 ];
+
+/**
+ * Templates shown on the site. Four are hidden because their example photos
+ * show famous people or a real person's name and venue; set "hidden" back to
+ * false (or delete it) once those examples are replaced.
+ */
+export const TEMPLATES: Template[] = ALL_TEMPLATES.filter((t) => !t.hidden);
 
 /** Hand-picked mix for the landing-page preview (one look per style). */
 export const PREVIEW_IDS = ["soft-glow", "top-down", "90s-film", "3d-cartoon", "motion-studio", "storyboard", "diwali", "swiss-alps"];

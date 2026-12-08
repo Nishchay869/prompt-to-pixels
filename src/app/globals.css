@@ -300,6 +300,43 @@ input:-webkit-autofill:focus {
   animation: tilt-idle 10s ease-in-out infinite;
 }
 
+/* 3D tool card: a gold wireframe cube turning (pure CSS 3D). */
+.turntable-stage {
+  --cube: 120px;
+  perspective: 800px;
+  width: var(--cube);
+  height: var(--cube);
+}
+@media (min-width: 1024px) {
+  .turntable-stage { --cube: 150px; }
+}
+.turntable-spin {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  animation: turntable 8s linear infinite;
+}
+.turntable-face {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(212 175 55 / 0.7);
+  background:
+    linear-gradient(rgb(212 175 55 / 0.14) 1px, transparent 1px) 0 0 / 25% 25%,
+    linear-gradient(90deg, rgb(212 175 55 / 0.14) 1px, transparent 1px) 0 0 / 25% 25%,
+    rgb(212 175 55 / 0.03);
+}
+.turntable-front { transform: rotateY(0deg) translateZ(calc(var(--cube) / 2)); }
+.turntable-back { transform: rotateY(180deg) translateZ(calc(var(--cube) / 2)); }
+.turntable-left { transform: rotateY(-90deg) translateZ(calc(var(--cube) / 2)); }
+.turntable-right { transform: rotateY(90deg) translateZ(calc(var(--cube) / 2)); }
+.turntable-top { transform: rotateX(90deg) translateZ(calc(var(--cube) / 2)); }
+.turntable-bottom { transform: rotateX(-90deg) translateZ(calc(var(--cube) / 2)); }
+@keyframes turntable {
+  from { transform: rotateX(-18deg) rotateY(0deg); }
+  to { transform: rotateX(-18deg) rotateY(360deg); }
+}
+
 /* Slow, barely-there zoom on the hero photograph. */
 @keyframes hero-drift {
   from { scale: 1.08; }
@@ -325,5 +362,5 @@ input:-webkit-autofill:focus {
 }
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transition: none; }
-  .step-progress, .faq[open] .faq-body, .hero-drift, .enhance-scan, .animate-drift, .animate-timeline, .gold-shine, .tilt-idle { animation: none; }
+  .step-progress, .faq[open] .faq-body, .hero-drift, .enhance-scan, .animate-drift, .animate-timeline, .gold-shine, .tilt-idle, .turntable-spin { animation: none; }
 }
