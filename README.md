@@ -2,13 +2,33 @@
 
 **A chat-first creative studio built on the fal Agent SDK.** Describe what you want, and an agent creates or edits images, video, audio and 3D for you. It asks when something's unclear, lets you edit its plan before it spends money, and shows what every run costs.
 
-**Live:** https://prompt-to-pixels.vercel.app  ·  **Demo video (2 min):** recorded with `npm run demo:record` (see below)
+**Live:** https://prompt-to-pixels.vercel.app
 
 Built with Next.js 16 (App Router, TypeScript), Tailwind CSS v4, `@fal-ai/client` (Agent SDK, server-side only), OpenUI, and Supabase (Postgres, Auth, Storage). Deployed on Vercel.
 
 ---
 
-## What it does
+## Version 1: what's built
+
+Everything below is live in the current release.
+
+### Creative studios
+
+Each studio is a page in the sidebar. You need to sign in to use them, and every result is saved to **My creations**.
+
+| Studio | Route | What it does |
+|---|---|---|
+| **Templates** | `/templates` | One-click looks in 12 categories (selfie, portrait, fashion, product, poster, cinematic, film, B&W, anime, art, festive, travel). Pick a template, add your photo, get the styled result. |
+| **Enhance** | `/enhance` | The app looks at your photo, lists what could be better, and asks a few short questions about the fixes. It then applies your answers and can upscale 2× or 4×. |
+| **Retouch** | `/retouch` | Choose any mix of fixes (or write your own). The person, product and composition stay the same. |
+| **Extend** | `/extend` | Outpainting: grow a photo to a new aspect ratio. Choose where the original sits and how far to zoom out, and add an optional hint for the new area. |
+| **Collage** | `/collage` | Arrange 2–6 photos in a clean grid and export it. It's drawn in the browser, so your photos aren't altered and it costs nothing. |
+| **Animate** | `/animate` | Turn a still into a short video. The app suggests motion ideas for your picture, and you choose a style (keep, cinematic, anime, dreamy). |
+| **3D** | `/3d` | Go from an idea to a 3D model to a turntable video. Type an idea and answer a couple of questions, then check the concept image. You get a GLB model you can rotate, plus a recorded turntable clip. |
+
+Templates, Enhance and 3D let you choose the image model: Nano Banana, Nano Banana 2 or GPT Image 2.
+
+### Agent chat and platform
 
 | Area | Feature |
 |---|---|
@@ -23,6 +43,59 @@ Built with Next.js 16 (App Router, TypeScript), Tailwind CSS v4, `@fal-ai/client
 | **History** | List, search, reopen and delete conversations. **My creations** gallery. |
 | **Accounts** | Zero-friction guest sessions. Optional email/password and Google sign-in (Supabase Auth), with password reset. Guest work moves to the account on sign-in. |
 | **Permanent media** | Finished files are copied from fal's expiring links into Supabase Storage, so history never breaks. |
+| **Follow-up suggestions** | After each reply, a small model writes 3–4 suggested next steps in OpenUI Lang, shown as tappable chips. |
+| **Landing page** | A marketing home page with a before/after slider, a step-by-step walkthrough, a 3D tilt card and pricing with a monthly/yearly toggle. It works on phones too. |
+
+## Version 2: roadmap
+
+These are proposed features, not built yet. They come from what leading AI photo and fashion tools shipped in 2026 (Photoroom, ImagineArt, FASHN, Magnific, Pixelcut) and from the gaps in V1. They're grouped by priority.
+
+### High impact
+
+| Feature | What it is | Why it matters | Builds on |
+|---|---|---|---|
+| **Consistent AI model ("Cast")** | Create a model once (face, skin tone, build, hair) and reuse them in every shoot. | The landing page already promises "they stay the same across every shoot". Fashion competitors now treat this as a core feature. | Skills, Templates, reference images |
+| **Virtual try-on** | Upload a garment (flat-lay, hanger or ghost mannequin) and dress a saved model in it, with up to 4 items per shot (top, bottom, shoes, bag). | This is the main workflow for fashion e-commerce and the feature competitors charge for. | Enhance pipeline, `nano-banana/edit` |
+| **Brand Kit** | Save logo, colours, fonts, tone and reference images once. Every generation uses them, and results are checked against the kit. | Teams want on-brand output without retyping style prompts. | Skills, plan editor |
+| **Batch studio** | Run one template or recipe over 10–250 product photos in one go, with a progress grid, retry for failed items and a ZIP download. | Sellers handle whole catalogues, not single images. | Durable runs, credits panel |
+
+### Content and output
+
+| Feature | What it is |
+|---|---|
+| **Video ad studio** | Turn a product or look into 6–15 s vertical ads (UGC style, unboxing, try-on reveal), with music, voice-over and captions, sized for Reels, TikTok and Shorts. |
+| **Ghost mannequin and flat lay** | Turn a garment photo worn on a model or hanger into a clean ghost-mannequin or flat-lay product shot. |
+| **Multi-size export** | Export one result at every channel size (Instagram post and story, Shopify, Amazon, Meta ads) in one click, using Extend to fill the extra space. |
+| **Background and lighting relight** | Swap the scene and match the light direction and colour to it, so products look shot on location. |
+| **Text and poster layer** | Add editable headlines, prices and CTAs on top of a result, as real text rather than AI-drawn letters. |
+| **Seed lock and variations** | Pin a seed to reproduce a result, then generate controlled variations. |
+
+### Collaboration and growth
+
+| Feature | What it is |
+|---|---|
+| **Shared workspaces** | Teams share a credit balance, brand kits, skills and a creations library, with roles (owner, editor, viewer). |
+| **Review links** | Share a board of results. Clients can comment and approve without an account. |
+| **Public API and MCP server** | Run studios from code, or from Claude and ChatGPT through MCP, for automated catalogue pipelines. |
+| **Shopify integration** | Import product photos and push finished shots straight to product pages. |
+| **Paid plans and top-ups** | Stripe checkout behind the pricing section, with monthly credits and a usage history. |
+| **Community gallery** | Opt-in public feed of creations with "remix this", which also drives organic sign-ups. |
+
+### Quality of life
+
+- An undo and version history for every image, plus a side-by-side compare view.
+- Masked editing: paint over an area and describe the change.
+- A cost preview before every run, not only in chat.
+- Mobile PWA with camera capture and offline access to your creations.
+- Multi-language prompts and UI.
+
+### Suggested V2 order
+
+1. Consistent model + virtual try-on (the core fashion promise)
+2. Batch studio + multi-size export (catalogue scale)
+3. Brand Kit + shared workspaces (teams)
+4. Video ad studio
+5. Payments, API/MCP, Shopify
 
 ## Run it locally
 
@@ -93,7 +166,12 @@ Browser ──POST /api/agent──▶ route handler ──responses.create()─
 | `GET /api/credits`, `GET /api/threads/:id/cost` | Balance, total spend, per-chat cost |
 | `GET,POST /api/skills`, `PATCH,DELETE /api/skills/:id` | Saved skills |
 | `GET /api/threads`, `GET,DELETE /api/threads/:id` | History |
-| `GET /api/creations` | Gallery |
+| `GET /api/creations`, `DELETE /api/creations/:id` | Gallery |
+| `POST /api/agent/suggest` | Follow-up suggestions |
+| `POST /api/enhance/analyze`, `POST /api/enhance/run` | Enhance and Retouch |
+| `POST /api/extend` | Extend (outpaint) |
+| `POST /api/animate/ideas`, `/start`, `GET /status` | Animate |
+| `POST /api/object3d/ideas`, `/concept`, `/start`, `GET /status` | 3D studio |
 | `POST /api/upload` | Signed upload URL, or small-file upload |
 | `/api/auth/*`, `/auth/confirm`, `/auth/oauth` | Sign-in, sign-up, reset, OAuth and email links |
 
@@ -102,18 +180,25 @@ Browser ──POST /api/agent──▶ route handler ──responses.create()─
 ```
 src/
 ├── app/
-│   ├── (app)/            studio: landing + /c/[threadId]
+│   ├── (app)/            landing, /c/[threadId], /templates, /enhance, /retouch,
+│   │                     /extend, /collage, /animate, /3d
 │   ├── (auth)/           /login, /login/reset, /terms, /privacy
 │   ├── api/              route handlers (above)
 │   └── auth/             email-link and OAuth callbacks
 ├── components/
 │   ├── chat/             ChatWindow, MessageBubble, PromptComposer, PlanEditor,
-│   │                     PendingInputCard, ModelPanel, CreditsBadge, IdeaGallery
-│   ├── openui/           OpenUI component library + program builder
+│   │                     PendingInputCard, ModelPanel, IdeaGallery, AssistantMark
+│   ├── openui/           OpenUI component library, program builder, FollowUps
+│   ├── landing/          Landing, BeforeAfter, Steps, TiltPhoto, Pricing
+│   ├── templates/ enhance/ retouch/ extend/ collage/ animate/ object3d/
+│   │                     one folder per studio
+│   ├── studio/           shared studio pieces
 │   ├── sidebar/          ThreadSidebar, AssetDrawer
 │   ├── skills/ auth/ media/ ui/
 └── lib/                  fal.ts, agent-stream.ts, chat-store.ts, supabase.ts,
-                          storage.ts, presets.ts, auth.ts, types.ts, fal-mock.ts
+                          storage.ts, presets.ts, auth.ts, types.ts, fal-mock.ts,
+                          enhance.ts, extend.ts, animate.ts, object3d.ts,
+                          image-run.ts, image-models.ts, followups.ts, creations.ts
 tests/unit, tests/e2e     Vitest + Playwright
 scripts/record-demo.mjs   scripted demo recording
 ```

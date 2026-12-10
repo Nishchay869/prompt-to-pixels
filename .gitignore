@@ -46,3 +46,9 @@ next-env.d.ts
 /playwright-report
 /demo/*.webm
 /demo/.rec
+
+# AI assistant notes (local only)
+/skill.md
+/AGENTS.md
+/CLAUDE.md
+/docs/fal-sdk-reference.md
