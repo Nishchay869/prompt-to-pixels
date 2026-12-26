@@ -13,8 +13,11 @@ import {
   Coins,
   Clapperboard,
   Download,
+  Eraser,
   Expand,
   Frame,
+  Scissors,
+  ScanLine,
   Sparkle,
   Film,
   ImageIcon,
@@ -524,10 +527,8 @@ function MediaGrid({
             falArtifactId: a.id,
           };
           return (
-            <figure
-              key={a.id}
-              className="group relative overflow-hidden border border-rule bg-ink-2"
-            >
+            <div key={a.id} className="flex min-w-0 flex-col gap-2">
+            <figure className="group relative overflow-hidden border border-rule bg-ink-2">
               {kind === "video" ? (
                 <video
                   src={f.url}
@@ -568,41 +569,81 @@ function MediaGrid({
                   Open file
                 </a>
               )}
-              {(kind === "image" || kind === "video") && (
+              {kind === "image" && (
+                <figcaption className="pointer-events-none absolute top-2 right-2 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100">
+                  <IconBtn label="Full size" onClick={() => setZoom(a)}>
+                    <Expand className="size-3.5" />
+                  </IconBtn>
+                  <IconBtn label="Download" href={f.url}>
+                    <Download className="size-3.5" />
+                  </IconBtn>
+                </figcaption>
+              )}
+              {kind === "video" && (
                 <figcaption className="pointer-events-none absolute top-2 right-2 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100">
                   <IconBtn label="Refine this" onClick={() => onReuse(att)}>
                     <Wand2 className="size-3.5" />
                   </IconBtn>
-                  {kind === "image" && (
-                    <>
-                      <IconBtn
-                        label="Animate into a video"
-                        onClick={() => onReuse(att, "Animate this image into a short video")}
-                      >
-                        <Film className="size-3.5" />
-                      </IconBtn>
-                      <IconBtn label="Retouch" onClick={() => openIn("retouch", f.url)}>
-                        <Sparkle className="size-3.5" />
-                      </IconBtn>
-                      <IconBtn label="Extend to any ratio" onClick={() => openIn("extend", f.url)}>
-                        <Frame className="size-3.5" />
-                      </IconBtn>
-                      <IconBtn label="Full size" onClick={() => setZoom(a)}>
-                        <Expand className="size-3.5" />
-                      </IconBtn>
-                    </>
-                  )}
                   <IconBtn label="Download" href={f.url}>
                     <Download className="size-3.5" />
                   </IconBtn>
                 </figcaption>
               )}
             </figure>
+            {kind === "image" && (
+              <ImageActionBar
+                compact={!single}
+                actions={[
+                  { label: "Edit", icon: Wand2, run: () => onReuse(att) },
+                  { label: "Remove BG", icon: Scissors, run: () => onReuse(att, "Remove the background from this image. Keep the subject exactly as it is, on a clean transparent background.") },
+                  { label: "Erase", icon: Eraser, run: () => onReuse(att, "Erase the ") },
+                  { label: "Upscale", icon: ScanLine, run: () => onReuse(att, "Upscale this image 2x and sharpen fine detail without changing anything else.") },
+                  { label: "Resize", icon: Frame, run: () => openIn("extend", f.url) },
+                  { label: "Retouch", icon: Sparkle, run: () => openIn("retouch", f.url) },
+                  { label: "Animate", icon: Film, run: () => onReuse(att, "Animate this image into a short video") },
+                ]}
+              />
+            )}
+            </div>
           );
         })}
       </div>
       {zoom && <Lightbox src={primaryFile(zoom)!.url} onClose={() => setZoom(null)} />}
     </>
+  );
+}
+
+/**
+ * What-next actions under a generated image. Chat actions attach the image and
+ * prefill a prompt (the user still presses send and sees the cost); Resize and
+ * Retouch open their studio with the image loaded.
+ */
+function ImageActionBar({
+  actions,
+  compact,
+}: {
+  actions: Array<{ label: string; icon: React.ComponentType<{ className?: string }>; run: () => void }>;
+  compact: boolean;
+}) {
+  return (
+    <div
+      role="toolbar"
+      aria-label="Image actions"
+      className="flex max-w-full items-center gap-0.5 self-center overflow-x-auto rounded-xl border border-rule bg-ink-2/90 p-1 [scrollbar-width:none]"
+    >
+      {actions.map(({ label, icon: Icon, run }) => (
+        <button
+          key={label}
+          onClick={run}
+          title={label}
+          aria-label={label}
+          className="flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-ivory/80 transition-colors hover:bg-white/[0.06] hover:text-ivory focus-visible:bg-white/[0.06] focus-visible:outline-none"
+        >
+          <Icon className="size-3.5" />
+          {!compact && <span>{label}</span>}
+        </button>
+      ))}
+    </div>
   );
 }
 
