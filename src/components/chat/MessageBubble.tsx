@@ -33,6 +33,7 @@ import {
 import { PendingInputCard } from "./PendingInputCard";
 import { AssistantMark } from "./AssistantMark";
 import { PlanEditor } from "./PlanEditor";
+import { EraseEditor } from "./EraseEditor";
 import type { PlanActionInput } from "@/lib/chat-store";
 import { ModelViewer } from "@/components/media/ModelViewer";
 import { Spiral } from "@/components/ui/Spiral";
@@ -510,6 +511,7 @@ function MediaGrid({
   onReuse: Props["onReuse"];
 }) {
   const [zoom, setZoom] = useState<AgentArtifactItem | null>(null);
+  const [erasing, setErasing] = useState<string | null>(null);
   const router = useRouter();
   const single = items.length === 1;
   /** Open a studio with this image loaded. */
@@ -596,7 +598,7 @@ function MediaGrid({
                 actions={[
                   { label: "Edit", icon: Wand2, run: () => onReuse(att) },
                   { label: "Remove BG", icon: Scissors, run: () => onReuse(att, "Remove the background from this image. Keep the subject exactly as it is, on a clean transparent background.") },
-                  { label: "Erase", icon: Eraser, run: () => onReuse(att, "Erase the ") },
+                  { label: "Erase", icon: Eraser, run: () => setErasing(f.url) },
                   { label: "Upscale", icon: ScanLine, run: () => onReuse(att, "Upscale this image 2x and sharpen fine detail without changing anything else.") },
                   { label: "Resize", icon: Frame, run: () => openIn("extend", f.url) },
                   { label: "Retouch", icon: Sparkle, run: () => openIn("retouch", f.url) },
@@ -609,14 +611,21 @@ function MediaGrid({
         })}
       </div>
       {zoom && <Lightbox src={primaryFile(zoom)!.url} onClose={() => setZoom(null)} />}
+      {erasing && (
+        <EraseEditor
+          src={erasing}
+          onClose={() => setErasing(null)}
+          onUseInChat={(url) => onReuse({ kind: "image", url, mimeType: "image/png" })}
+        />
+      )}
     </>
   );
 }
 
 /**
  * What-next actions under a generated image. Chat actions attach the image and
- * prefill a prompt (the user still presses send and sees the cost); Resize and
- * Retouch open their studio with the image loaded.
+ * prefill a prompt (the user still presses send and sees the cost); Erase opens
+ * the brush editor on this image; Resize and Retouch open their studio.
  */
 function ImageActionBar({
   actions,
